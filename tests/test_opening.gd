@@ -35,9 +35,12 @@ func run(t):
 	for row in catalog:
 		for i in 3: totals[i]+=row[i]
 	t.check(catalog.size()==20 and totals==[86,64,106] and catalog[0]==[d.opportunities.size(),3,d.disguises.size()],"Soll-Matrix und Ist-Zahlen im Varieté")
-	for act in range(1,5):
-		t.check(d.arts.values().filter(func(v): return v<=act).size()==[2,3,4,4][act-1],"Akt %d · Künste"%act)
-		t.check(d.props.values().filter(func(v): return v[1]<=act).size()==[5,8,10,12][act-1],"Akt %d · Requisiten"%act)
+	var arts=[["sleight","illusion"],["way"],["mind"],[]]
+	var props=[["karten","seide","muenze","kerze","handschuh"],["spiegel","rauch","dietrich"],["taube","ring"],["kiste","fessel"]]
+	t.check(d.arts.size()==4 and d.props.size()==12,"Vollständiger Vorrat nach D04")
+	for i in 4:
+		t.check(arts[i].all(func(id): return d.arts.get(id)==i+1),"Akt %d · neue Künste"%(i+1))
+		t.check(props[i].all(func(id): return d.props.has(id) and d.props[id][1]==i+1),"Akt %d · neue Requisiten"%(i+1))
 	for outfit in 5:
 		g.costume=outfit
 		for sector in 4:
@@ -70,6 +73,15 @@ func run(t):
 	t.check(p.cone(Vector3(0,0,-9.99),10) and not p.cone(Vector3(0,0,1),10),"Vorderer Kegel")
 	t.check(p.is_trick(0.9,0.05) and not p.is_trick(0.7,0.35) and not p.is_trick(0.2,0.05),"Glaube · drei Referenzfälle")
 	t.check(p.is_trick(0.9,0.1) and not p.is_trick(0.9,0.9) and not p.is_trick(1,0.5),"Glaube · 0,1 / 0,9 und exakte Grenze")
+	var belief=n.belief
+	for example in [[0.1,5,3,0],[0.9,40,25,1]]:
+		a.reset()
+		n.belief=example[0]
+		p.observe_spell(n,"doppel",0,Vector3.ZERO,1)
+		t.check(n.suspicion==example[1] and a.noise[0]==example[2] and a.cases==example[3] and n.memories.size()==example[3],"Doppel · Glaube %.1f, Verdacht und Meldung"%n.belief)
+		n.memories.clear()
+		n.suspicion=0
+	n.belief=belief
 	a.reset()
 	p.observe_spell(n,"doppel",0,Vector3.ZERO,2)
 	t.check(n.suspicion==5 and a.noise[0]==3 and a.level==0,"Trick vor Wache")
@@ -104,10 +116,16 @@ func run(t):
 	m.discover(m.traces[0])
 	m.discover(m.traces[0])
 	t.check(a.cases==1,"Pro Fund eine Untersuchung")
-	m.tick(60,false,0,Vector3.ZERO)
-	t.check(m.traces.size()==2,"Scheinrest 60 s")
-	m.tick(120,false,0,Vector3.ZERO)
-	t.check(m.traces.size()==1 and m.traces[0].kind=="Brandspur","Wegspur 180 s, Brandspur dauerhaft")
+	m.residue("Kiste",Vector3.ZERO,0)
+	m.residue("Abdruck",Vector3.ZERO,0)
+	m.tick(59.5,false,0,Vector3.ZERO)
+	t.check(m.traces.size()==5,"Alle Spuren nach 59,5 s")
+	m.tick(0.5,false,0,Vector3.ZERO)
+	t.check(m.traces.size()==4 and m.traces[0].kind=="Wegspur","Scheinrest 60 s")
+	m.tick(119.5,false,0,Vector3.ZERO)
+	t.check(m.traces.size()==4,"Wegspur nach 179,5 s")
+	m.tick(0.5,false,0,Vector3.ZERO)
+	t.check(m.traces.map(func(mark): return mark.kind)==["Brandspur","Kiste","Abdruck"],"Wegspur 180 s, übrige Spuren dauerhaft")
 	m.reset()
 	g.loadout[0]="gesicht"
 	m.cast("gesicht",0,Vector3.ZERO)
