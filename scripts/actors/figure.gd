@@ -22,6 +22,7 @@ var age := 0.0
 var previous_phase := 0.0
 var bend := 0.0
 var close := false
+var outfit := MeshInstance3D.new()
 static var models := {}
 
 func setup(style: int):
@@ -35,10 +36,9 @@ func setup(style: int):
 		set_bone_rest(i,Transform3D(Basis.IDENTITY,offset))
 	reset_bone_poses()
 	if not models.has(style): models[style] = _model(style)
-	var body := MeshInstance3D.new()
-	body.mesh = models[style]
-	add_child(body)
-	body.skeleton = ".."
+	outfit.mesh = models[style]
+	add_child(outfit)
+	outfit.skeleton = ".."
 	if not close:
 		scale = Vector3(1.0+(style%3-1)*0.085,0.91+(style%4)*0.055,1)
 	age = style*0.383

@@ -2,6 +2,10 @@ shader_type spatial;
 uniform vec3 pigment : source_color;
 uniform bool brass;
 uniform bool fabric;
+uniform sampler2D pane : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec3 ray;
+uniform vec3 opening;
+uniform float centers[5];
 varying vec3 world;
 
 void vertex() {
@@ -27,7 +31,7 @@ float stroke(float v, float width) {
 
 void fragment() {
 	vec2 uv = world.xz + world.y * vec2(0.91,0.63);
-	bool marble = !fabric && world.y<0.003;
+	bool marble = opening.z>0.0 && !fabric && world.y<0.003;
 	float patina = 0.56*variation(uv*2.7)+0.29*variation(uv*12.0)+0.15*variation(uv*71.0);
 	float fleck = (grain(floor(uv*280.0))-0.5) * clamp(1.5-length(fwidth(uv))*130.0,0.0,1.0);
 	vec3 col = pigment;
@@ -55,7 +59,20 @@ void fragment() {
 		col *= 0.79+0.27*variation(vec2(uv.x*3.,uv.y*42.0+patina*4.0));
 		col *= 1.0+0.23*stroke(stripe-0.14,0.008);
 	}
+	// Gefärbtes Durchlicht auf Marmor und Läufer. Die Sonne liefert die bewegten Schatten.
+	if (fabric || marble) {
+		vec2 hit = world.zy - (world.x-opening.x)*ray.zy;
+		float delta = hit.x-centers[0];
+		for (int i=1;i<centers.length();i++) {
+			float d = hit.x-centers[i];
+			if (abs(d)<abs(delta)) delta=d;
+		}
+		vec2 pane_uv = vec2(delta,hit.y-opening.y)/opening.z;
+		float weight = 1.-smoothstep(0.41,0.5,max(abs(pane_uv.x),abs(pane_uv.y)));
+		vec3 hue = textureLod(pane,vec2(0.5)-pane_uv,3.).rgb;
+		col = mix(col, col*(0.35+0.85*hue)+vec3(0.01,0.027,0.044)*hue, weight);
+	}
 	ALBEDO = col*(0.68+0.61*patina+0.22*fleck);
-	ROUGHNESS = (brass?0.17:(fabric?0.73:(marble?0.09:0.4))) + patina*0.19+fleck*0.07;
+	ROUGHNESS = (brass?0.26:(fabric?0.73:(marble?0.065:0.4))) + patina*0.19+fleck*0.07;
 	METALLIC = brass?0.6:(marble?0.33:0.03);
 }

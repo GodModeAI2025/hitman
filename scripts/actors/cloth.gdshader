@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+instance uniform float glint = 0.;
 varying vec3 local;
 varying vec3 outward;
 
@@ -36,9 +37,11 @@ void fragment() {
 		pattern += step(0.088,d)*step(d,0.175)*stitch(p.x-.008,0.0012);
 		pattern += step(0.088,d)*step(d,0.177)*stitch(p.y,0.0015);
 		pattern += stitch(p.x-0.195,0.0016)*step(UV2.y,1.42);
-		base = mix(base,vec3(0.85,0.44,0.13),min(1.0,pattern));
+		pattern = min(1.0,pattern);
+		base = mix(base,vec3(0.85,0.44,0.13),pattern);
 	}
+	EMISSION = vec3(3.2,1.42,0.37)*pattern*glint;
 	ALBEDO = base;
-	ROUGHNESS = metal?0.31:(0.74-0.25*pattern);
-	METALLIC = metal?0.62:0.35*min(1.0,pattern);
+	ROUGHNESS = metal?0.38:(0.74-0.25*pattern);
+	METALLIC = metal?0.62:0.35*pattern;
 }

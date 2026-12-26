@@ -1,21 +1,18 @@
 shader_type fog;
 uniform sampler2D pane : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 source;
-uniform vec3 axis;
-uniform vec3 right;
-uniform float angle_tan;
+uniform vec3 direction;
+uniform float pane_size;
 
 void fog() {
 	vec3 v = WORLD_POSITION - source;
-	float t = dot(v,axis);
-	float r = max(0.3,1.08+angle_tan*t*0.43);
-	vec2 proj = vec2(dot(v,right),dot(v,cross(right,axis)))/r;
-	float radius = length(proj);
-	float beam = smoothstep(0.25,1.8,t)*(1.0-smoothstep(5.5,8.,t))*(1.0-smoothstep(0.64,1.,radius));
-	vec3 filter_color = textureLod(pane,0.5+proj*0.5,3.).rgb;
-	float slats = pow(0.5+0.5*cos(15.*dot(v.xy,normalize(vec2(-axis.y,axis.x)))),2.);
-	float density = beam*(0.002+slats*0.031);
-	DENSITY = density;
-	ALBEDO = vec3(0.89,0.83,0.71);
-	EMISSION = mix(filter_color,vec3(1.,0.72,0.31),0.38)*beam*slats*1.35;
+	vec2 glass = (v.x*direction.zy-v.zy) / pane_size;
+	float edge = max(abs(glass.x),abs(glass.y));
+	float beam = (1.0-smoothstep(0.43,0.50,edge)) * (1.-smoothstep(2.0,8.0,v.x));
+	vec3 tint = textureLod(pane,glass+0.5,4.).rgb;
+	// Die langen Streifen liegen parallel zum einfallenden Sonnenlicht.
+	float band = glass.y-0.035*glass.x;
+	float shafts = exp(-20.*abs(band-0.23))+0.65*exp(-30.*abs(band+0.16));
+	DENSITY = beam*(0.002+0.27*shafts);
+	ALBEDO = mix(tint,vec3(1.,0.87,0.66),0.66);
 }

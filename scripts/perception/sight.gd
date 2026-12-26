@@ -8,11 +8,14 @@ var half_vertical := deg_to_rad(float(P.get_meta("vertical_fov"))/2)
 var rays := 0
 var drawn_frame := -1
 var detected := false
+var first_seen_tick := 0
+var coat: MeshInstance3D
 var corners := PackedVector3Array()
 var fan := ImmediateMesh.new()
 var paint := ShaderMaterial.new()
 
 func _ready():
+	set_process(false)
 	paint.shader = preload("res://scripts/perception/cone.gdshader")
 	paint.set_shader_parameter("outer_cos",cos(half_angle))
 	mesh = fan
@@ -41,7 +44,14 @@ func observe(npc: Node3D, player: CharacterBody3D, delta: float):
 		var dir := player.global_position - npc.global_position
 		var goal := atan2(-dir.x,-dir.z)
 		npc.rotation.y = rotate_toward(npc.rotation.y,goal,delta*P.get_meta("turn_speed"))
-		if not detected: print("BLICK erkannt | Spieler ",player.position," | Beobachter ",npc.position)
+		if not detected:
+			coat = player.body.outfit
+			first_seen_tick = Engine.get_physics_frames()
+			set_process(true)
+			print("BLICK erkannt | Spieler ",player.position," | Beobachter ",npc.position)
+	elif detected:
+		set_process(false)
+		coat.set_instance_shader_parameter("glint",0.0)
 	detected = seen
 	visible = seen
 	if not seen: return
@@ -50,6 +60,18 @@ func observe(npc: Node3D, player: CharacterBody3D, delta: float):
 	if drawn_frame != Engine.get_process_frames():
 		drawn_frame = Engine.get_process_frames()
 		_draw_cone(npc,player.detection_scale)
+
+func _process(_delta):
+	# Der Lichtbogen folgt der Spielzeit, auch wenn Bilder unterschiedlich lange dauern.
+	var ticks := Engine.get_physics_frames()-first_seen_tick+Engine.get_physics_interpolation_fraction()
+	var radius: float = P.get_meta("sweep_speed")*ticks/Engine.physics_ticks_per_second
+	paint.set_shader_parameter("reach",radius)
+	var distance := global_position.distance_to(coat.global_position)
+	var shine := 1.0-smoothstep(0.15,2.15,absf(radius-distance))
+	if radius>=11.0:
+		shine = 0.0
+		set_process(false)
+	coat.set_instance_shader_parameter("glint",shine)
 
 func _draw_cone(npc: Node3D, factor: float):
 	fan.clear_surfaces()

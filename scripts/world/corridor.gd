@@ -4,8 +4,11 @@ extends RefCounted
 var batches := {}
 var region: NavigationRegion3D
 var box := BoxMesh.new()
+const WINDOWS := [6.0,0.0,-6.0,-18.0,-30.0]
 const Glass = preload("res://scripts/world/glass.gd")
+var glass: ImageTexture
 var doors: Array[Node3D] = []
+const CARPET = "772c37"
 const DARK = "172329"
 const WOOD = "493131"
 const BRASS = "ae7840"
@@ -36,7 +39,12 @@ func _finish(parent: Node3D):
 			mat.shader = preload("res://scripts/world/finish.gdshader")
 			mat.set_shader_parameter("pigment", Color(color))
 			mat.set_shader_parameter("brass",color in [BRASS,TRIM])
-			mat.set_shader_parameter("fabric",color=="772c37")
+			mat.set_shader_parameter("fabric",color==CARPET)
+			if color==CARPET or color==DARK:
+				mat.set_shader_parameter("pane",glass)
+				mat.set_shader_parameter("ray",Glass.RAY)
+				mat.set_shader_parameter("centers",PackedFloat32Array(WINDOWS))
+				mat.set_shader_parameter("opening",Glass.OPENING)
 		var m := MeshInstance3D.new()
 		batches[color].set_material(mat)
 		m.mesh = batches[color].commit()
@@ -58,7 +66,7 @@ func _light(pos: Vector3, tint: String, energy: float, reach: float, shadow := f
 	var light := OmniLight3D.new()
 	light.position = pos
 	light.light_color = Color(tint)
-	light.light_specular = 0.21
+	light.light_specular = 0.085
 	light.light_energy = energy
 	light.omni_range = reach
 	light.shadow_enabled = shadow
@@ -90,12 +98,31 @@ func _door(side: int, z: float):
 	_block(WOOD,Vector3(x+side*3.1,1.6,z),Vector3(0.18,3.2,2.32))
 	_solid(Vector3(x+side*3.1,1.6,z),Vector3(0.18,3.2,2.32))
 	_block(IVORY,Vector3(x+side*1.5,3.29,z),Vector3(3,0.2,2.32))
-	_light(Vector3(x+side*0.8,2.3,z),"ffe1a0",2.1,5,true)
+	# Der Türflügel selbst blendet das Seitenlicht beim Öffnen auf.
+	var spill := SpotLight3D.new()
+	region.add_child(spill)
+	spill.position = Vector3(x+side*1.72,2.42,z-0.18)
+	spill.look_at(Vector3(0,0.3,z+1.8))
+	spill.spot_range = 9.0
+	spill.spot_angle = 33.0
+	spill.light_color = Color("ffbc6c")
+	spill.light_energy = 12.0
+	spill.light_volumetric_fog_energy = 4.5
+	spill.light_size = 0.1
+	spill.shadow_enabled = true
+	_light(Vector3(x+side*2.35,2.1,z),"ffe3ad",1.3,2.6)
 
 func _bay(s: int, z: float, has_door: bool):
 	var x := s*4.92
 	if not has_door:
-		_block(WALL,Vector3(x,2.7,z),Vector3(0.26,5.4,6))
+		# Nur die sichtbare Wand bekommt eine Fensteröffnung. Die Kollision bleibt durchgehend.
+		if s<0 and z in WINDOWS:
+			for side in [-1,1]:
+				_block(WALL,Vector3(x,2.7,z+side*2.18),Vector3(0.26,5.4,1.64))
+			_block(WALL,Vector3(x,0.82,z),Vector3(0.26,1.64,2.72))
+			_block(WALL,Vector3(x,4.88,z),Vector3(0.26,1.04,2.72))
+		else:
+			_block(WALL,Vector3(x,2.7,z),Vector3(0.26,5.4,6))
 		_block(WOOD,Vector3(x-0.1*s,0.65,z),Vector3(0.22,1.3,6))
 		for y in [0.16,1.18,1.3,4.62,4.76]:
 			_block(BRASS,Vector3(4.66*s,y,z),Vector3(0.11,0.05,6))
@@ -125,7 +152,7 @@ func _bay(s: int, z: float, has_door: bool):
 		_block(BRASS,Vector3(4.21*s,1.94,z-3+k*0.046),Vector3(0.08,0.61-abs(k)*0.096,0.02))
 	for y in [0.12,0.23,1.24,3.83,4.0,4.38]:
 		_block(TRIM,Vector3(4.55*s,y,z-3),Vector3(0.71,0.044,0.77))
-	_light(Vector3(3.88*s,2.7,z-3),"ffb66d",0.64,3.8)
+	_light(Vector3(3.88*s,2.7,z-3),"ffb66d",0.48,3.8)
 
 func _ceiling(z: float):
 	_block(WOOD,Vector3(0,5.07,z-3),Vector3(9.6,0.66,0.54))
@@ -140,7 +167,7 @@ func _ceiling(z: float):
 	for i in range(-7,8):
 		_block(BRASS,Vector3(0.19*i,5.04,z),Vector3(0.033,0.068,0.91))
 		_block(TRIM,Vector3(0.104*i,4.495-abs(i)*0.032,z-3),Vector3(0.055,0.44-abs(i)*0.04,0.2))
-	_light(Vector3(0,4.55,z),"ffd597",1.15,7.2,absf(z)<=6)
+	_light(Vector3(0,4.55,z),"ffd597",0.86,7.2,absf(z)<=6)
 
 func build(parent: NavigationRegion3D, world: WorldEnvironment, left_z: float):
 	region = parent
@@ -149,15 +176,15 @@ func build(parent: NavigationRegion3D, world: WorldEnvironment, left_z: float):
 	env.background_color = Color("12212d")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("8bb3d5")
-	env.ambient_light_energy = 0.083
+	env.ambient_light_energy = 0.116
 	env.fog_enabled = true
-	env.fog_density = 0.011
+	env.fog_density = 0.006
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.005
+	env.volumetric_fog_density = 0.003
 	env.volumetric_fog_length = 36.0
 	env.volumetric_fog_albedo = Color("c4dbed")
-	env.volumetric_fog_anisotropy = 0.37
-	env.volumetric_fog_temporal_reprojection_amount = 0.78
+	env.volumetric_fog_anisotropy = 0.43
+	env.volumetric_fog_temporal_reprojection_amount = 0.67
 	env.ssao_enabled = true
 	env.ssao_radius = 0.76
 	env.ssao_intensity = 2.4
@@ -171,13 +198,26 @@ func build(parent: NavigationRegion3D, world: WorldEnvironment, left_z: float):
 	env.fog_light_energy = 0.39
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
-	env.glow_intensity = 0.49
+	env.glow_intensity = 0.85
+	env.glow_hdr_luminance_cap = 6.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.03
 	world.environment = env
-	var glass := Glass.pattern()
-	for z in [6,0,-6,-18,-30]:
-		Glass.mount(region,z,glass,6.1 if z>=-6 else 3.8)
+	var sun := DirectionalLight3D.new()
+	region.add_child(sun)
+	sun.look_at(Glass.RAY)
+	sun.light_color = Color("ffdfaa")
+	sun.light_energy = 6.4
+	sun.light_volumetric_fog_energy = 0.66
+	sun.shadow_enabled = true
+	sun.shadow_blur = 0.86
+	sun.shadow_normal_bias = 0.65
+	sun.directional_shadow_max_distance = 48.0
+	sun.directional_shadow_blend_splits = true
+	glass = Glass.pattern()
+	for z in WINDOWS:
+		Glass.mount(region,z,glass)
+		_light(Vector3(-3.75,3.0,z+0.72),"ffca88",1.9,5.5)
 		for s in [-1,1]:
 			_block(BRASS,Vector3(-4.65,3+s*1.41,z),Vector3(0.14,0.08,2.92))
 			_block(TRIM,Vector3(-4.64,3,z+s*1.41),Vector3(0.15,2.82,0.065))
@@ -187,7 +227,7 @@ func build(parent: NavigationRegion3D, world: WorldEnvironment, left_z: float):
 	_door(-1,left_z)
 	_solid(Vector3(0,-0.1,-12),Vector3(16,0.2,54))
 	_block(DARK,Vector3(0,-0.1,-12),Vector3(16,0.2,54))
-	_block("772c37",Vector3(0,0.004,-12),Vector3(4.34,0.008,54))
+	_block(CARPET,Vector3(0,0.004,-12),Vector3(4.34,0.008,54))
 	_block(DARK,Vector3(0,5.52,-12),Vector3(10,0.25,54))
 	for side in [-1,1]:
 		for x in [1.92,2.04,2.84,4.18]:
@@ -208,8 +248,11 @@ func build(parent: NavigationRegion3D, world: WorldEnvironment, left_z: float):
 			var a := j*0.115
 			_block(GLOW if j%3==0 else BRASS,Vector3(sin(a)*2.1,1.3+cos(a)*2.1,z-signf(z)*0.18),Vector3(0.054,3.33,0.096),Vector3(0,0,-a))
 		_solid(Vector3(0,2.7,z),Vector3(10,5.4,0.24))
+	_light(Vector3(0,2.6,-37.4),"ffbd7e",3.9,8.0)
+	_light(Vector3(-2.6,2.7,10.5),"ffcf92",1.25,4.7)
+	_light(Vector3(1.7,2.3,12.7),"91c4df",1.35,5.6)
 	_light(Vector3(-3.65,2.9,1.1),"ffb66d",0.48,7.0,true)
-	_light(Vector3(3.72,3.15,-1.2),"ffd697",2.4,6.0,true)
+	_light(Vector3(2.95,3.34,-2.36),"ffcb8c",1.6,6.0,true)
 	_light(Vector3(2.4,3.2,-8.4),"ffd494",3.9,8.0)
 	_light(Vector3(0,3.1,-21.0),"5ea2ca",5.2,10.0)
 	_light(Vector3(1.4,2.7,3.5),"ffcb8f",0.76,5.5)

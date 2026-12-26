@@ -19,6 +19,7 @@ metadata/second_door_z = -12.0
 metadata/door_speed = 2.6
 metadata/observer_speed = 2.05
 metadata/turn_speed = 1.05
+metadata/sweep_speed = 12.0
 metadata/crowd_speed = 1.03
 metadata/start = Vector3(-1, 0, 11.5)
 metadata/observer_start = Vector3(6, 0, 0)

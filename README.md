@@ -24,7 +24,11 @@ godot --path .
 
 ## Aktueller Umfang
 
-M0 umfasst den Korridor, zwei Türen, 60 Pfadfiguren und zehn Navigationsagenten. Der goldene Bodenkeil zeigt die Sicht des Beobachters. Die Fenster und das Licht auf den Oberflächen verwenden dieselbe prozedurale Glaszeichnung. Die Figuren bewegen sich mit animierten Skeletten. Missionen, Magie, Spielstände und Ton folgen in späteren Entwicklungsständen.
+M0 umfasst den Korridor, zwei Türen, 60 Pfadfiguren und zehn Navigationsagenten. Die Figuren bewegen sich mit animierten Skeletten. Missionen, Magie, Spielstände und Ton folgen in späteren Entwicklungsständen.
+
+Die Sonne fällt durch fünf Rosettenfenster. Zwischen den Bleifassungen entstehen farbige Lichtstreifen auf Marmor und Teppich. Beim Öffnen der Tür wandert der Schatten des Türflügels über den Boden.
+
+Sobald der Beobachter den Magier entdeckt, läuft ein goldener Lichtbogen durch sein Sichtfeld. Beim Kontakt leuchtet die Stickerei auf dem Rücken des Magiers kurz auf. Der Bodenkeil bleibt sichtbar, solange der Blickkontakt besteht. Im Clip ist der Effekt ab etwa 2,2 Sekunden zu sehen.
 
 Das Fenster startet mit 2560 × 1440 Pixeln, sofern die Anzeige es erlaubt. Der stumme Clip wurde mit Godots Filmaufnahme bei festem Zeitschritt erzeugt. Die Wiedergabe mit 60 Bildern pro Sekunde ist kein Leistungstest.
 
@@ -37,7 +41,7 @@ godot --path . --resolution 1920x1080 -- --dev --bench
 godot --path . --resolution 1920x1080 -- --dev --hd
 ```
 
-- Der erste Befehl prüft die Spielmechanik ohne Grafik.
+- Der erste Befehl prüft Spielmechanik, Lichtquellen und den Ablauf des Sichtimpulses ohne grafische Ausgabe.
 - `--normal` läuft mit 70 Figuren für 300 Physiktakte nach der Aufwärmphase. `--bench` misst 300 gerenderte Bilder mit 120 Figuren rund um den ersten Blick. Beide schreiben Bildzeiten, Anzahl der Bilder über 16,67 und 33 ms, Sichtstrahlen und Zeichenaufrufe ins Terminal.
 - `--hd` speichert vier PNGs im ausgegebenen Benutzerordner. Das Auslesen der Grafikkarte kann einzelne Bilder verzögern.
 - `tests/check_selfcheck.gd` prüft das lokale Abnahmearchiv mit den ursprünglichen Vergleichsbildern und dem Bericht. Diese Unterlagen sind vom öffentlichen Projekt getrennt.
