@@ -23,6 +23,12 @@ var images: Array[Image] = []
 var tick_started := 0
 var take_images := false
 var peak_tick := 0
+var timings := PackedInt32Array()
+var long_frames := 0
+var stalls := 0
+var viewport_rid: RID
+var gpu_max := 0.0
+var cpu_max := 0.0
 var seen_at := -1
 var measured := false
 var rays := 0
@@ -42,8 +48,10 @@ func _ready():
 			break
 	take_images = mode == "hd"
 	get_tree().physics_frame.connect(func(): tick_started = Time.get_ticks_usec())
+	viewport_rid = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport_rid,true)
 	for i in 120: await get_tree().process_frame
-	print("LAUF ",mode," | ",RenderingServer.get_video_adapter_name()," | Fenster ",get_viewport().size," | Seed ",stage.P.get_meta("seed"))
+	print("LAUF ",mode," | ",RenderingServer.get_video_adapter_name()," | Fenster ",get_viewport().size," | VSync ",DisplayServer.window_get_vsync_mode()," | Seed ",stage.P.get_meta("seed"))
 	stage.running = true
 	stage.ticks = 0
 	stage.player.position = stage.P.get_meta("start")
@@ -72,6 +80,11 @@ func _process(_dt):
 	if previous > 0:
 		var elapsed := now-previous
 		total_us += elapsed
+		timings.append(elapsed)
+		if elapsed > 16666: long_frames += 1
+		if elapsed > 33000: stalls += 1
+		cpu_max = maxf(cpu_max,RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid))
+		gpu_max = maxf(gpu_max,RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid))
 		if elapsed > peak_us:
 			peak_us = elapsed
 			peak_tick = t
@@ -111,6 +124,8 @@ func _finish():
 		get_tree().quit(1)
 		return
 	print("FPS min %.2f Ø %.2f | Moment min %.2f Ø %.2f | Frames %d | Spitze %.3f ms" % [1e6/peak_us,frames*1e6/total_us,1e6/moment_us,moment_frames*1e6/moment_total,frames,peak_us/1000.0])
+	timings.sort()
+	print("ZEITEN p99 %.3f ms | >16,67 ms %d | >33 ms %d | Render CPU max %.3f ms | GPU max %.3f ms" % [timings[ceili(0.99*frames)-1]/1000.0,long_frames,stalls,cpu_max,gpu_max])
 	print("Physik inkl. Logik max %.3f ms (Godot-Monitor) | längstes Bild bei Tick %d" % [physics_ms,peak_tick])
 	print("MESSUNG NPC %d | Logik Spiel+NPC+Sicht max %.3f ms | Draw Calls max %d | Rays max %d | Speicher statisch max %.1f MB" % [stage.actors.size(),logic_us/1000.0,calls,peak_rays,memory/1e6])
 	if take_images:

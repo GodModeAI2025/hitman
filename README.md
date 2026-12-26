@@ -38,8 +38,8 @@ godot --path . --resolution 1920x1080 -- --dev --hd
 ```
 
 - Der erste Befehl prüft die Spielmechanik ohne Grafik.
-- `--normal` läuft mit 70 Figuren für 300 Physiktakte nach der Aufwärmphase. `--bench` misst 300 gerenderte Bilder mit 120 Figuren rund um den ersten Blick. Beide schreiben Bildzeiten, Sichtstrahlen und Zeichenaufrufe ins Terminal.
+- `--normal` läuft mit 70 Figuren für 300 Physiktakte nach der Aufwärmphase. `--bench` misst 300 gerenderte Bilder mit 120 Figuren rund um den ersten Blick. Beide schreiben Bildzeiten, Anzahl der Bilder über 16,67 und 33 ms, Sichtstrahlen und Zeichenaufrufe ins Terminal.
 - `--hd` speichert vier PNGs im ausgegebenen Benutzerordner. Das Auslesen der Grafikkarte kann einzelne Bilder verzögern.
 - `tests/check_selfcheck.gd` prüft das lokale Abnahmearchiv mit den ursprünglichen Vergleichsbildern und dem Bericht. Diese Unterlagen sind vom öffentlichen Projekt getrennt.
 
-Die gerenderten Kurztests liefen auf einem Apple M5 Max. Die Windows-Messung mit RTX 3060 oder RX 6600 steht aus. Beim Backen des Navigationsnetzes meldet Godot zwei Rundungen für Agentenradius und Stufenhöhe.
+Die Bildausgabe ist mit dem Bildschirm synchronisiert. Die gerenderten Kurztests liefen auf einem Apple M5 Max. Die Windows-Messung mit RTX 3060 oder RX 6600 steht aus. Beim Backen des Navigationsnetzes meldet Godot zwei Rundungen für Agentenradius und Stufenhöhe.

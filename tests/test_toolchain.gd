@@ -26,11 +26,15 @@ func run(tree):
 	player.position = Vector3(1,0,0)
 	tree.check(not eye.sees(npc,player),"Geschlossene Tür verdeckt den Spieler")
 	player.position = pos
+	var figure: Skeleton3D = player.body
+	var arm := figure.find_bone("UpperArmL")
+	var arm_idle := figure.get_bone_pose_rotation(arm)
 	var guest: Vector3 = scene.actors[10].global_position
 	var agent: Vector3 = scene.actors[1].position
 	Input.action_press("move_forward")
 	for tick in 158: await tree.physics_frame
 	tree.check(absf(pos.z-player.position.z-158*3.4/60)<0.02,"Laufen 3,4 m/s")
+	tree.check(not arm_idle.is_equal_approx(figure.get_bone_pose_rotation(arm)),"Armschwung am animierten Skelett")
 	tree.check(guest.distance_to(scene.actors[10].global_position)>1 and agent.distance_to(scene.actors[1].position)>1,"Beide Bewegungsarten aktiv")
 	tree.check(npc.position.x<4.2 and npc.rotation.y>1.7 and eye.detected and eye.visible,"Erster Blick beim Austritt")
 	tree.check(eye.corners.size()==41 and eye.rays<=42,"Bodenkeil und Strahlbudget")
@@ -43,6 +47,7 @@ func run(tree):
 	Input.action_press("crouch")
 	for tick in 30: await tree.physics_frame
 	tree.check(absf(z-player.position.z-0.45)<0.02 and is_equal_approx(player.detection_scale,0.7),"Schleichen 0,9 m/s, Sichtfaktor 0,7")
+	tree.check(figure.get_bone_pose_position(0).y < -0.18,"Körper senkt sich beim Schleichen")
 	Input.action_release("move_forward")
 	Input.action_release("crouch")
 	player.position = Vector3(3.9,0,-0.2)
