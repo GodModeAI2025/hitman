@@ -17,5 +17,6 @@ func check(ok: bool, label: String):
 func _run():
 	await preload("res://tests/test_toolchain.gd").new().run(self)
 	check(await load("res://tests/test_opening.gd").new().run(self)==true,"M1-Testlauf vollständig")
+	check(await load("res://tests/test_tour.gd").new().run(self)==true,"M2-Testlauf vollständig")
 	print("TESTS %d/%d bestanden" % [count-failures,count])
 	quit(0 if count>0 and failures==0 else 1)

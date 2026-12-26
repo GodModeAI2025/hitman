@@ -1,6 +1,11 @@
 extends Node3D
-const V = preload("res://data/venues/variete.tres")
-var hall = preload("res://scripts/world/theatre.gd").new()
+var V:Resource
+var mission:Resource
+var tour := false
+var target_name := "Kessel"
+var camera_blend := 0.0
+var moment_time := 1320.0
+var hall
 @onready var player = $Player
 var actors := []
 var args := OS.get_cmdline_user_args()
@@ -42,6 +47,16 @@ var current := ""
 var raised := 0.0
 
 func _ready():
+	V = db.V
+	mission = db.missions[db.current]
+	tour = db.current!="opening"
+	if tour:
+		hall = preload("res://scripts/world/tour.gd").new()
+		target_name = V.get_meta("surname")
+		moment_time = V.get_meta("applause")
+	else: hall = preload("res://scripts/world/theatre.gd").new()
+	if db.rehearsal:
+		game.loadout = ["schritt","marke","mitnahme","stimme","karten","muenze","handschuh","grosse_stille" if args.has("--still") else "grosse_reise"]
 	seed(V.get_meta("seed"))
 	player.mission = true
 	player.floor_snap_length = 0.45
@@ -59,33 +74,40 @@ func _ready():
 	$Corridor.bake_navigation_mesh(false)
 	for i in 120:
 		await get_tree().physics_frame
-		if NavigationServer3D.map_get_iteration_id(nav)>0 and NavigationServer3D.map_get_closest_point_owner(nav,V.get_meta("start")).is_valid(): break
-	for door in ["stage","cashdoor","desk","hatch"]:
+		if NavigationServer3D.map_get_iteration_id(nav)>0 and NavigationServer3D.map_get_closest_point_owner(nav,V.get_meta("start"))==$Corridor.get_rid(): break
+	for door in ["stage","portal","desk","hatch"]:
 		var path = NavigationServer3D.map_get_path(nav,V.get_meta("start"),hall.places[door],true)
 		print("NAV ",door," ",path.size()," Ende ",path[-1] if path.size() else "fehlt")
 	hall.fittings()
 	hall.auditorium()
 	hall.drapes()
 	hall.lighting($World)
-	for i in (120 if dev and args.has("--bench") else 45):
+	for i in (120 if dev and args.has("--bench") else V.get_meta("count",45)):
 		var npc = preload("res://scripts/actors/company.gd").new()
 		add_child(npc)
 		npc.setup(i,hall)
 		actors.append(npc)
 	print("ENSEMBLE ",actors.size())
+	# Der erste Kostümwechsel soll keine Textur laden.
+	for style in [0,2,4,5,actors[0].body.style_id]: player.body.model_for(style)
 	player.position = V.get_meta("start")
-	player.yaw = PI
-	player.body.rotation.y = PI
+	player.yaw = 0 if tour else PI
+	player.body.rotation.y = player.yaw
+	player.orbit = player.yaw
 	player._place_camera()
 	reset_physics_interpolation()
 	if dev and (args.has("--moment") or args.has("--bench") or args.has("--normal")):
-		seconds = 1316
+		seconds = moment_time-4
 		player.position = V.get_meta("show")
 		player.yaw = 0
 		player.body.rotation.y = 0
 		player._place_camera()
-		actors[0].position = V.get_meta("stations").bow
-		for i in range(5,11): actors[i].position = actors[i].seat
+		if tour:
+			actors[0].position = V.get_meta("stations").cue
+			hall.cue=true
+		else:
+			actors[0].position = V.get_meta("stations").bow
+			for i in range(5,11): actors[i].position = actors[i].seat
 		reset_physics_interpolation()
 	hall.animate(self,0)
 	var canvas = CanvasLayer.new()
@@ -94,10 +116,13 @@ func _ready():
 	canvas.add_child(hud)
 	if dev and (args.has("--moment") or args.has("--bench") or args.has("--normal")):
 		begin()
+	elif game.get_meta("prepare",false):
+		game.remove_meta("prepare")
+		menu("prep")
 	else: menu("main")
 
 	if dev and (args.has("--play") or args.has("--bench") or args.has("--normal")):
-		add_child(load("res://tests/play_opening.gd").new())
+		add_child(load("res://tests/play_tour.gd" if tour else "res://tests/play_opening.gd").new())
 
 func begin():
 	screen = ""
@@ -114,7 +139,7 @@ func _physics_process(dt):
 	ticks += 1
 	seconds += dt
 	area = hall.area(player.position)
-	season = seconds>=V.get_meta("show_start") and seconds<V.get_meta("applause")
+	season = not tour and seconds>=V.get_meta("show_start") and seconds<V.get_meta("applause")
 	booked = season and area==1 and player.position.z>=0 and player.position.z<7.8
 	routine(dt)
 	rules(dt)
@@ -129,11 +154,14 @@ func task(at):
 
 func routine(dt):
 	var next_job = task(seconds)
+	if tour and next_job.begins_with("route") and run.progress[int(next_job[-1])]<2: next_job="rest"
+	if tour and db.current=="circus" and seconds>=717 and seconds<719: next_job="bow"
 	if run.victim: next_job = "dead"
 	elif alarm.search or actors[0].suspicion>=90 or station=="escape": next_job = "escape"
 	if next_job!=station:
 		station = next_job
 		print("STATION ",int(seconds)," ",station," von ",actors[0].position)
+	if tour: return tour_routine(dt)
 	var target = V.get_meta("stations").get(station,actors[0].position)
 	var stage = V.get_meta("show")
 	for n in actors:
@@ -188,6 +216,7 @@ func visible_to(n,p,reach):
 	return sense.cone(n.basis.inverse()*(p-origin),reach) and trace(origin,p).is_empty()
 
 func path_near(k,dist=-1):
+	if not hall.places.has(k): return false
 	var p = hall.places[k]
 	return player.position.distance_to(p)<(V.get_meta("radius") if dist<0 else dist) and (k in ["cashdoor","window","hatch"] or clear(player.position,p))
 
@@ -196,8 +225,9 @@ func rules(dt):
 	var target = actors[0]
 	var reached = station!="dead" and target.position.distance_to(V.get_meta("stations")[station])<0.7
 	run.opportunities(seconds,station,reached)
-	if station=="escape" and reached: return finish("Kessel ist entkommen.")
-	if station=="stage" and reached and run.progress[3]==3 and not run.victim:
+	if station=="escape" and reached: return finish(target_name+" ist entkommen.")
+	if tour: performance(dt)
+	if not tour and station=="stage" and reached and run.progress[3]==3 and not run.victim:
 		strike("Unfall")
 	if station=="box" and run.progress[2]==1 and area==1 and pos.x>9.7 and game.allowed(1) and season:
 		run.step(2,2)
@@ -211,17 +241,17 @@ func rules(dt):
 	player.speed_scale = 0.6 if game.carrying else 1.0
 	game.concealed = maxf(0,game.concealed-dt)
 	game.look = maxf(0,game.look-dt)
-	if seconds>=1080 and seconds<1322 and pos.distance_to(hall.places.stage)<1.25 and player.velocity.slide(Vector3.UP).length()<0.1:
+	if not tour and seconds>=1080 and seconds<1322 and pos.distance_to(hall.places.stage)<1.25 and player.velocity.slide(Vector3.UP).length()<0.1:
 		player.body.rotation.y = rotate_toward(player.body.rotation.y,0,dt*3)
 	var permitted = game.allowed(area,booked)
 	var vis = C.get_meta("visibility")
-	var brightness = vis[3] if seconds>=1320 and seconds<1321 else (vis[2] if area==3 and not game.lit else 1.0)
+	var brightness = vis[3] if not tour and seconds>=1320 and seconds<1321 else (vis[2] if not tour and area==3 and not game.lit else 1.0)
 	finder = null
 	var eye = pos+Vector3.UP*(1.6-0.21*player.crouch)
 	var alarmed := false
 	seen = 0
 	for n in actors:
-		if n.down:
+		if n.down or n.dazed>0:
 			n.sees = false
 			continue
 		var distance = n.position.distance_to(pos)
@@ -258,7 +288,7 @@ func rules(dt):
 		run.discovery = seconds
 		EventBus.body_found.emit()
 		alarm.investigate(target.position,hall.area(target.position))
-		say("Jemand hat Kessel gefunden.")
+		say("Jemand hat "+target_name+" gefunden.")
 	alarm.tick(dt,actors)
 	magic.tick(dt,seen>0,area,pos)
 	if ask and seconds>=message_until:
@@ -272,7 +302,7 @@ func rules(dt):
 			complete(cmd)
 	if costume!=game.costume:
 		costume = game.costume
-		player.body.outfit.mesh = player.body.models[[0,2,4,5,1][costume]]
+		player.body.outfit.mesh = player.body.model_for([0,2,4,5,actors[0].body.style_id][costume])
 	if ticks%4==0: current = nearby()
 	hall.mechanisms(dt,self)
 	hall.animate(self,dt)
@@ -345,17 +375,18 @@ func strike(method):
 		elif n.id==1 and method!="Unfall" and n.position.distance_to(player.position)<3: sense.add(n,40)
 	run.kill(seconds,method,count)
 	fall(actors[0])
-	if method=="Unfall":
+	if method=="Unfall" and not tour:
 		actors[0].position.y -= 2
 		run.victim = "below"
 		run.impact = seconds+C.get_meta("timers").drop
-	elif not game.gloved: magic.residue("Abdruck",actors[0].position,area)
+	elif method!="Unfall" and not game.gloved: magic.residue("Abdruck",actors[0].position,area)
 	if count>0:
 		alarm.raise_area(area,75)
 		if game.concealed<=0: alarm.investigate(player.position,area)
-	say("Kessel ist tot. Verlassen Sie das Haus.",7)
+	say(target_name+" ist tot. Verlassen Sie den Ort.",7)
 
 func interact(k):
+	if tour and tour_interact(k): return
 	if k in hall.moving:
 		hall.opened[k] = not hall.opened[k]
 		if k=="cashdoor":
@@ -375,7 +406,7 @@ func interact(k):
 				run.escaped = k
 				run.silent = k=="yard" and seen==0
 				finish("")
-			else: say("Kessel lebt." if not run.victim else ("Nur Personal bei freiem Ausgang." if k=="yard" else "Nur bei Ruhe und gelöstem Riegel."))
+			else: say(target_name+" lebt." if not run.victim else ("Nur Personal bei freiem Ausgang." if k=="yard" else "Nur bei Ruhe und gelöstem Riegel."))
 		"body":
 			game.carrying = true
 			run.victim = "carried"
@@ -411,14 +442,14 @@ func interact(k):
 			say("Der Leibwächter bleibt vor der Loge. Personal darf hinein. Kessel kommt um 18:00.",6)
 		"ledger":
 			game.found = true
-			say(C.get_meta("ledger"),12)
+			say(mission.get_meta("ledger"),12)
 		"case": menu("case")
 		"mirror": say("Im Spiegel   ·   "+db.disguises[game.costume])
 		"stage","finish","guard","staff","suit","subdue": delay(k)
 		_: say("Gehen Sie näher heran.")
 
 func answer(good):
-	if ask==actors[11]:
+	if not tour and ask==actors[11]:
 		run.step(1,2 if good else -1)
 		if good:
 			alarm.raise_area(area,10)
@@ -431,7 +462,7 @@ func answer(good):
 
 
 func sound(p, distance):
-	if distance==0: return
+	if distance==0 or (tour and hall.audible(seconds)): return
 	for n in actors:
 		if n.down: continue
 		var d = n.position.distance_to(p)
@@ -464,8 +495,9 @@ func aim(reach):
 	return end
 
 func cast(id):
-	var reason = magic.reason(id)
+	var reason = magic.reason(id,1,player.position)
 	if reason: return say(reason)
+	if id in ["marke","schritt","mitnahme","grosse_reise"]: return short_way(id)
 	var s = db.spells[id]
 	var p = player.position
 	var distance = s[4]
@@ -476,9 +508,10 @@ func cast(id):
 				pick = n
 				break
 		if not pick: return say("Keine passende Tasche in Reichweite.")
-	if id=="tausch" and not path_near("desk",distance): return say("Glas und Dose stehen auf Kessels Schreibtisch.")
+	if id=="tausch" and not path_near("desk",distance): return say("Glas und Dose stehen am Schreibtisch.")
 	if id=="knoten" and not path_near("hatch",distance): return say("Der Riegel ist zu weit weg.")
 	if not magic.cast(id,area,p): return
+	if tour and hall.opera and absf(seconds-moment_time)<=1: hall.cue=true
 	match id:
 		"handgriff":
 			game.key = not game.key
@@ -489,6 +522,7 @@ func cast(id):
 			spell_target = aim(distance)
 			if id!="kulisse": distract(spell_target,magic.active[id],distance)
 			hall.place_effect(id,spell_target,player.yaw)
+		"grosse_stille": magic.silence(p,seconds,actors)
 		"grosse_hand":
 			for n in actors:
 				if n.position.distance_to(p)<distance and n.pocket:
@@ -565,7 +599,7 @@ func _unhandled_input(e):
 	for i in 3:
 		if e.is_action_pressed("prop_"+str(i+1)): prop(i)
 	if e.is_action_pressed("big_number"):
-		var reason = magic.reason(game.loadout[7])
+		var reason = magic.reason(game.loadout[7],1,player.position)
 		if reason: say(reason)
 		else: delay("big")
 	if e.is_action_pressed("prop_previous"): peek = (peek+2)%3
@@ -595,3 +629,126 @@ func hide_in(k):
 	player.body.visible = not hidden
 	player.hands_busy = hidden!=""
 	say("Versteckt. E zum Aussteigen." if hidden else "Zurück im Raum.")
+
+func tour_routine(dt):
+	var goal = V.get_meta("stations").get(station,actors[0].position)
+	var homes = V.get_meta("home")
+	var music = hall.audible(seconds)
+	var pace=V.get_meta("walk")
+	var patrols=V.get_meta("patrol")
+	for n in actors:
+		if n.down: continue
+		var dest=n.seat
+		var face=Vector3(0,0,-.55) if hall.opera else Vector3(0,0,3)
+		var speed=pace
+		if n.id==0:
+			dest=goal
+			face=Vector3(0,0,6)
+			if station=="escape": speed=3.
+		elif n.id==1:
+			dest=homes[1] if station in ["route0","route1","route2","route3","cue","bow"] else actors[0].position+Vector3(1.3,0,.7)
+		elif n.id<11:
+			dest=patrols[n.id] if n.patrol else homes[n.id]
+			if n.position.distance_to(dest)<.4: n.patrol=not n.patrol
+			if n.id==5 and hall.opera: face=Vector3(0,0,-7)
+			if n.id==3 and alarm.remaining>0:
+				dest=alarm.scene
+				face=dest
+			elif n.guard and (sense.state(n.suspicion)>=2 or (alarm.search and n.sees)):
+				dest=player.position
+				face=dest
+				speed=3.8
+		else:
+			if not hall.opera: face.x=5.*sin(n.id*1.5)
+			n.seated=hall.opera and n.id<60
+			n.body.sitting=float(n.seated)
+			n.body.playing=move_toward(n.body.playing,float(n.seated and music),dt*4.)
+		n.body.bow=move_toward(n.body.bow,float(n.dazed>0 or n.bend_until>seconds),dt*2.5)
+		n.advance(dest,face,speed,dt,hall)
+
+func performance(dt):
+	if station=="route0" and run.progress[0]==3 and not run.victim: strike("Unfall")
+	var t=seconds-moment_time
+	var at=player.position.distance_to(hall.places.stage)<1.9
+	var mix_in = smoothstep(-3.,-.3,t)*(1.-smoothstep(1.12,2.7,t)) if at else 0.
+	camera_blend = move_toward(camera_blend,mix_in,dt*2)
+	player.viewpoint=Vector3(-.94,1.3 if hall.opera else -1.32,.2)*camera_blend
+	player.pitch_adjust=(3. if hall.opera else 16.)*camera_blend
+	var fov=player.P.get_meta("camera_fov")+(2. if hall.opera else 5.)*camera_blend
+	if not is_equal_approx(fov,player.camera.fov): player.camera.fov=fov
+	if at and t>=0 and t<1 and hall.cue: raised=.48
+	if not hall.opera:
+		var auto_open=player.position.distance_to(hall.flap.position-Vector3.UP*3.85)<2.2 or actors[0].position.distance_to(Vector3(0,0,-3))<2.1
+		hall.lifted=auto_open and (t< -1. or t>2)
+		if hall.lifted:
+			hall.flap.rotation.x=-1.38
+			hall.flap.get_child(0).collision_layer=0
+
+func tour_interact(k):
+	if k in hall.shields:
+		var panel=hall.shields[k]
+		panel.visible=not panel.visible
+		panel.get_child(0).collision_layer=(64|512) if panel.visible else 0
+		say("Das Tuch versperrt die Sicht." if panel.visible else "Die Sicht ist frei.")
+		return true
+	if k=="stage" and hall.opera and seconds<moment_time:
+		hall.cue=true
+		say("Beim Tutti um 12:00 folgt der Kartentrick.")
+		return true
+	if k.begins_with("note") or k.begins_with("rig"):
+		var i=int(k[-1])
+		if run.progress[i]<0: say(V.get_meta("fail_state")[i])
+		elif k.begins_with("note"):
+			if run.progress[i]==0: run.step(i,1)
+			say(V.get_meta("hints")[i],12)
+		elif run.progress[i]==0: say("Dazu fehlt der Ablauf. Am Eingang liegen Anschläge.")
+		elif run.progress[i]==1:
+			run.step(i,2)
+			alarm.raise_area(area,V.get_meta("price")[i])
+			if i==1 and not game.gloved: magic.residue("Abdruck",player.position,area)
+			if i==3:
+				magic.break_face(area,player.position)
+				game.costume=4
+			sound(player.position,7)
+			say("Vorbereitet   ·   "+db.opportunities[i]+"   ·   "+str(V.get_meta("deadlines")[i]/60)+":00",7)
+		elif i==2 and station=="route2" and run.progress[i]==3 and not run.victim: strike("Unfall")
+		else: say("Der Hebel ist umgelegt.")
+		return true
+	return false
+
+func short_way(id):
+	var slot=-1
+	var p=player.position
+	var dest=aim(db.spells.schritt[4])
+	if id=="grosse_reise" or (id=="marke" and Input.is_key_pressed(KEY_SHIFT)):
+		slot=int(Input.is_key_pressed(KEY_ALT))
+		if slot>=magic.marks.size(): return say("Keine Marke.")
+		dest=magic.marks[slot]
+	elif id=="marke": dest=p
+	var snap=NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map,dest)
+	if snap.distance_to(dest)>db.TOUR.get_meta("travel").snap: return say("Keine begehbare Fläche.")
+	for n in actors:
+		if n.position.distance_to(dest)<db.TOUR.get_meta("travel").spacing: return say("Der Platz ist besetzt.")
+	var item
+	if id=="mitnahme":
+		for obj in hall.glassware:
+			if obj.visible and p.distance_to(obj.position)<1.85 and clear(p,obj.position-Vector3.UP):
+				item=obj
+				break
+	var probe=PhysicsShapeQueryParameters3D.new()
+	probe.shape=player.get_node("Shape").shape
+	probe.transform=player.get_node("Shape").global_transform
+	probe.transform.origin+=dest-p+Vector3.UP*.06
+	probe.collision_mask=65
+	if not get_world_3d().direct_space_state.intersect_shape(probe,1).is_empty(): return say("Der Platz ist besetzt.")
+	var fail=magic.travel(id,area,p,dest,clear(p,dest),slot,item!=null)
+	if fail: return say(fail)
+	for n in actors:
+		if n.sees: sense.observe_spell(n,id,area,p,seconds)
+	if id=="marke" and slot<0: return say("Marke "+str(magic.marks.size())+" gesetzt.")
+	player.position=dest
+	player._place_camera()
+	player.reset_physics_interpolation()
+	if item: item.position=dest+Vector3(.4,.1,0)
+	sound(dest,db.spells.grosse_reise[2] if id=="grosse_reise" else db.TOUR.get_meta("travel").noise)
+	say("Am Ziel.")

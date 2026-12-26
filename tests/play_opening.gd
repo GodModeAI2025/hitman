@@ -1,6 +1,6 @@
 extends Node
 
-# Normale Eingaben, beschleunigter Takt nur für Wartezeiten. Keine Positions- oder Missionssprünge.
+# Automatisierte Eingaben, beschleunigte Wege und Wartezeiten. Keine Positions- oder Missionssprünge.
 var s
 var folder := ""
 var pass_id := "1"
@@ -30,7 +30,9 @@ func _ready():
 	s = get_parent()
 	process_physics_priority = 12
 	folder = OS.get_environment("M1_OUT")
-	if not folder: folder = ProjectSettings.globalize_path("user://selfcheck/M1/")
+	if not folder:
+		var area = "M1" if s.db.current=="opening" else "M2/"+s.db.current
+		folder = ProjectSettings.globalize_path("user://selfcheck/"+area+"/")
 	DirAccess.make_dir_recursive_absolute(folder)
 	for a in s.args:
 		if a.begins_with("--pass="): pass_id = a.get_slice("=",1)
@@ -59,7 +61,7 @@ func _process(_dt):
 		timings.append(us)
 		total += us
 		frames += 1
-		if s.seconds>=1320 and s.seconds<1321:
+		if s.seconds>=s.moment_time and s.seconds<s.moment_time+1:
 			moment = maxi(moment,us)
 			in_moment += 1
 			span += us
@@ -68,18 +70,18 @@ func _process(_dt):
 	previous = now
 
 func shot(label):
-	if not visual or (s.args.has("--proof") and label not in ["09_buehne","moment_a","moment_b"]): return
+	if not visual or (s.args.has("--proof") and label not in ["01_einlass","09_buehne","moment_a","moment_b"]): return
 	var name_id = label if label.begins_with("moment") else "p"+pass_id+"_"+label
 	var num = 0
 	for n in s.actors:
 		if n.visible and s.player.camera.is_position_in_frustum(n.position+Vector3.UP): num += 1
 	await RenderingServer.frame_post_draw
 	images[name_id] = get_viewport().get_texture().get_image()
-	print("BILD %s · %.3f s · im Frustum %d · %s · Kessel %s" % [name_id,s.seconds,num,s.player.position,s.actors[0].position])
+	print("BILD %s · %.3f s · im Frustum %d · %s · %s %s" % [name_id,s.seconds,num,s.player.position,s.target_name,s.actors[0].position])
 
 func abort(reason):
 	running = false
-	print("ABBRUCH ",reason," t=",s.seconds," Spieler ",s.player.position," Kessel ",s.actors[0].position," Interaktion ",s.nearby()," ",s.screen," ",s.run.progress)
+	print("ABBRUCH ",reason," t=",s.seconds," Spieler ",s.player.position," Ziel ",s.actors[0].position," Interaktion ",s.nearby()," ",s.screen," ",s.run.progress)
 	get_tree().quit(2)
 
 func walk(x,z,pace=2.0):
@@ -125,13 +127,14 @@ func run():
 		for i in 90: await get_tree().process_frame
 		print("TEST ",RenderingServer.get_video_adapter_name()," ",get_viewport().size," · ",s.actors.size()," Figuren")
 		running = true
-		while frames<300 or s.seconds<1321.2: await get_tree().process_frame
+		while frames<300 or s.seconds<s.moment_time+1.2: await get_tree().process_frame
 		if s.args.has("--long"):
-			await walk(0,-1.7,1)
+			var first=4 if s.tour else -1.7
+			await walk(0,first,1)
 			for i in 3:
-				await walk(0,-16,1)
-				await walk(0,-1.7,1)
-			print("LANGZEIT ",s.seconds-1316," Sekunden · langsame Bilder [Spielzeit, µs] ",over)
+				await walk(0,15 if s.tour else -16,1)
+				await walk(0,first,1)
+			print("LANGZEIT ",s.seconds-s.moment_time+4," Sekunden · langsame Bilder [Spielzeit, µs] ",over)
 		return report()
 	if visual:
 		for i in 12: await get_tree().process_frame

@@ -1,6 +1,6 @@
 extends "res://scripts/world/corridor.gd"
 
-const V = preload("res://data/venues/variete.tres")
+var V: Resource = preload("res://data/venues/variete.tres")
 var places: Dictionary = V.get_meta("places")
 var cash_door := Node3D.new()
 
@@ -104,6 +104,8 @@ func paint(col):
 	if col==DECK: kind=3
 	if col in [GLOW,LIGHT]: kind=4
 	if col==WOOD: kind=5
+	if col=="334135": kind=6
+	if col in ["8a1b29","cdb993","d2c19a","9b2530"]: kind=7
 	m.set_shader_parameter("kind",kind)
 	material_cache[col] = m
 	return m
@@ -216,6 +218,10 @@ func fittings():
 			_block(WOOD,p+Vector3(s*0.84,0.44,0),Vector3(0.19,0.86,0.8))
 		_block(IVORY,p+Vector3(0,0.927,0.15),Vector3(0.36,0.018,0.24))
 	_finish(region)
+	table_items()
+	signs()
+
+func table_items():
 	for i in 2:
 		var obj = Node3D.new()
 		region.add_child(obj)
@@ -223,6 +229,8 @@ func fittings():
 		rounded(IVORY if i else BRASS,Vector3.ZERO,Vector3(0.12,0.08 if i else 0.18,0.12))
 		_finish(obj)
 		glassware.append(obj)
+
+func signs():
 	for k in ["office","wings","cellar","cashdoor","suit","staff","case","closet","hatch","portal","yard","ledger","window"]:
 		var label = Label3D.new()
 		label.text = {"office":"VERWALTUNG","wings":"FUNDUS","cellar":"KELLER","cashdoor":"KASSE","suit":"GARDEROBE","staff":"PERSONAL","case":"KOFFER","closet":"SCHRANK","hatch":"KOHLEN","portal":"AUSGANG","yard":"HOF","ledger":"ARCHIV","window":"HOF"}[k]
@@ -267,7 +275,7 @@ func mechanisms(dt,scene):
 				open = true
 		moving[k].rotation.y = move_toward(moving[k].rotation.y,-PI/2 if open else 0,dt*3)
 	for k in lid: lid[k].rotation.x = move_toward(lid[k].rotation.x,1.85 if opened[k] else 0,dt*3)
-	if scene.run.progress[3]>=2:
+	if crate and scene.run.progress[3]>=2:
 		crate.position = crate.position.move_toward(places.trap-Vector3.UP*1.25,dt*3.5)
 		places.crate = crate.position
 		trap_panel.rotation.x = move_toward(trap_panel.rotation.x,-1.45,dt*1.7)
@@ -472,6 +480,9 @@ func lighting(world):
 	rim.light_volumetric_fog_energy = 5.3
 	ramp = spot(Vector3(0,0.95,-0.5),Vector3(0,1.57,-6.1),"ffd194",0,6.5,false)
 	focus_light = spot(Vector3(2.35,4.8,1.9),Vector3(1.7,1.65,2.49),"ffda9d",4.4,24,false)
+	effects()
+
+func effects():
 	region.add_child(handlamp)
 	handlamp.light_color = Color("ff9f45")
 	handlamp.omni_range = 4
@@ -513,6 +524,9 @@ func animate(scene,dt):
 				var air = 1.0-smoothstep(0.93,1.05,f)
 				card.rotation = Vector3(sin(f*9+i)*1.12*air,3*f+i,cos(i-f*6)*0.61*air)
 		was_flying = flying
+	update_effects(scene)
+
+func update_effects(scene):
 	handlamp.visible = scene.game.lit
 	if handlamp.visible: handlamp.position = scene.player.position+Vector3(0.37,1.2,0)
 	dummy.visible = "doppel" in scene.magic.active

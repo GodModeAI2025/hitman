@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+resource_name = "Der kurze Weg"
+metadata/spells = {"schritt":["Schritt",30,8,0.7,8,"way","Zum sichtbaren Ziel springen"],"marke":["Marke",15,0,0.7,0,"way","Eine von zwei Marken setzen oder zu ihr springen"],"mitnahme":["Mitnahme",10,0,0.7,8,"way","Kleinen Gegenstand beim Schritt mitnehmen"],"ablenkung":["Ablenkung",20,0,0.5,12,"mind",""],"befehl":["Befehl",40,0,0.2,12,"mind",""],"luecke":["Lücke",60,0,0.1,12,"mind",""],"grosse_reise":["Die große Reise",100,25,0.0,0,"way","Zu einer Marke springen"],"grosse_stille":["Die große Stille",100,0,0.0,15,"mind","Erinnerungen der letzten Minute löschen"]}
+metadata/travel = {"marks":2,"recall":25,"noise":8,"long_trace":300,"amnesia":60,"daze":10,"snap":0.45,"spacing":0.75}
+metadata/beat = {"period":24,"duration":16,"pulse":0.5}
+metadata/price = [15,10,20,25]
+metadata/window = 90
+metadata/trigger = 720
+metadata/deadlines = [1200,1380,1560,1740]
+metadata/access = [1,2,2,2,3]
+metadata/levels = [1,2,3,1,4]
+metadata/walk = 1.65
+metadata/radius = 1.8
+metadata/belief = [0.6,0.35,0.35,0.15,0.05]

@@ -16,6 +16,10 @@ var key = false
 func _ready():
 	restore()
 
+func unlocked(id):
+	var i=Database.venues.keys().find(id)
+	return i==0 or (i>0 and completed.has(Database.venues.keys()[i-1]))
+
 func reset():
 	costume = 0
 	carrying = false
@@ -34,14 +38,20 @@ func allowed(area, booked=false):
 func restore(path=SAVE):
 	if not FileAccess.file_exists(path): return
 	var saved = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if saved is Dictionary and saved.get("opening") is Dictionary: completed = saved
+	if not saved is Dictionary: return
+	for id in saved:
+		var record = saved[id]
+		if not record is Dictionary or not record.get("rank") is String or not record.get("tasks") is Array: return
+	completed = saved
 
 func save(rank, tasks, path=SAVE):
-	var last = completed.get("opening",{})
+	var id = Database.current
+	var last = completed.get(id,{})
 	var earned = last.get("tasks",[]).duplicate()
 	for t in tasks:
 		if not t in earned: earned.append(t)
-	var record = {"opening":{"rank":rank,"tasks":earned,"found":found or last.get("found",false),"act":1}}
+	var record = completed.duplicate(true)
+	record[id] = {"rank":rank,"tasks":earned,"found":found or last.get("found",false),"act":1}
 	var file = FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if not file: return false
 	file.store_string(JSON.stringify(record))

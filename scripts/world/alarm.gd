@@ -13,7 +13,8 @@ var cases := 0
 var search := false
 
 func reset():
-	noise = [0.0,0.0,0.0,0.0]
+	noise.resize(Database.V.get_meta("rooms").size())
+	noise.fill(0.0)
 	level = 0
 	peak = 0
 	quiet = 0

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 26.12.2026 · M2 · Die Probe und Das Zelt
+
+- Zwei neue Aufträge mit zusammen acht Gelegenheiten, einer Orchesterprobe, einer bewegten Zeltbahn und zwei bedienbaren Sichtschirmen. Bestehende Erfolge im Varieté bleiben beim Speichern erhalten.
+- Roth und Brandt haben eigene Silhouetten und Kostüme. Haut, Haaransatz, Augen, Stoff, Bart und ruhige Bewegungen der Figuren sind überarbeitet.
+- Die Kamera gleitet nach engen Ecken zurück. Für sitzende Musiker entfallen laufende Änderungen der Beinpose und Position. Kostüme werden vor dem ersten Wechsel geladen.
+- Schritt, Marke, Mitnahme, Große Reise und Große Stille lassen sich im Entwicklermodus ausprobieren. In der Kampagne gelten die Aktgrenzen.
+- Weitere Tests für Sicht, Gehör, Spuren, Navigation, Kampagnenfortschritt und die neuen Aufträge. Die drei Schauplätze lassen sich mit der Spielkamera messen.
+
 ## 26.12.2026 · M1 · Der Eröffnungstrick
 
 - Das Spiel startet im Varieté. Hauptmenü, Koffer, Pause, Karte, Auftrag, Bilanz und lokaler Spielstand gehören zur ersten Mission.

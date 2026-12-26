@@ -47,6 +47,22 @@ void fragment(){
 		paint*=.79+.31*sin(44.*grain+stain*7.);
 		ROUGHNESS=.42+.14*grain;
 	}
+	if(kind==7){
+		float fold=sin((world.x+world.z)*20.+world.y*.31);
+		paint*=.82+.13*fold+.041*noise(uv*230.)+.07*stain;
+		paint*=.61+.39*smoothstep(.03,1.65,world.y+stain*.44);
+		paint+=.056*pow(rake,3.);
+		ROUGHNESS=.88;
+	}
+	if(kind==6){
+		float moss=noise(world.xz*4.8);
+		float blade=noise(world.xz*vec2(156.,69.));
+		float worn=(1.-smoothstep(.85,2.1,abs(world.x+stain*.84)))*.32;
+		paint=mix(paint,vec3(.118,.074,.046),worn);
+		paint*=.35+.46*moss+.47*blade+.42*stain;
+		grain=blade;
+		ROUGHNESS=.96;
+	}
 	ALBEDO=paint*(.76+.35*stain+.2*pores);
 	ROUGHNESS+=.14*(pores-.5);
 	NORMAL=normalize(NORMAL+.026*vec3(pores-.5,grain-.5,0.));

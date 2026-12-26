@@ -9,7 +9,7 @@ const JOINTS = [Vector3.ZERO,Vector3(-0.219,1.44,0),Vector3(-0.235,1.12,0),
 	Vector3(-0.098,0.46,0),Vector3(0.098,0.89,0),Vector3(0.098,0.46,0),
 	Vector3(0,1.0,0),Vector3(0,1.53,0),Vector3(-0.098,0.08,0),Vector3(0.098,0.08,0)]
 const COATS = ["281a32","ca9052","354a4c","91414e","283955","502f28","24352d",
-	"614433","493770","613543","20484a","446673","512239","392831","334437","3b2837"]
+	"614433","493770","613543","20484a","446673","512239","392831","334437","3b2837","cec0a3","da963d"]
 const GOLD = Color("d3974c")
 const LINEN = Color("ebd8b8")
 const INK = Color("15101e")
@@ -26,6 +26,10 @@ var sitting := 0.0
 var clap := 0.0
 var bow := 0.0
 var flourish := 0.0
+var conducting := 0.0
+var playing := 0.0
+var rest_pose := -1.0
+var last_expression := Vector2(-1,-1)
 var reach := 0.0
 var style_id := 0
 var outfit := MeshInstance3D.new()
@@ -33,7 +37,7 @@ static var models := {}
 
 func setup(style: int):
 	style_id = style
-	close = style<2
+	close = style<2 or style>=16
 	if close: detail = 40
 	for name_id in BONES: add_bone(name_id)
 	for i in BONES.size():
@@ -42,14 +46,27 @@ func setup(style: int):
 		var offset: Vector3 = JOINTS[i] if parent<0 else JOINTS[i]-JOINTS[parent]
 		set_bone_rest(i,Transform3D(Basis.IDENTITY,offset))
 	reset_bone_poses()
-	if not models.has(style): models[style] = _model(style)
-	outfit.mesh = models[style]
+	outfit.mesh = model_for(style)
 	add_child(outfit)
 	outfit.skeleton = ".."
 	if not close:
 		scale = Vector3(1.0+(style%3-1)*0.085,0.91+(style%4)*0.055,1)
 	age = style*0.383
 	set_process(close)
+
+func model_for(style:int):
+	if not models.has(style): models[style] = _model(style)
+	return models[style]
+
+func individual(id:int,venue:String):
+	var variety = Vector4(1.+0.036*sin(id*2.3),1.+.037*cos(id*1.7),.94+.14*sin(id*7.1),0)
+	if style_id in [1,2,4,5,7,8,10,13,14]: variety.w = .32+.31*cos(id*1.7)
+	if id==0:
+		if venue=="opera": variety = Vector4(.91,.97,.96,.08)
+		if venue=="circus": variety = Vector4(1.12,1.05,1.29,.49)
+	if id>0 and venue=="opera" and (id>=11 or id==5):
+		outfit.set_instance_shader_parameter("uniform_color",Vector3(.012,.017,.024))
+	outfit.set_instance_shader_parameter("character",variety)
 
 # Ringe mit Höhe, Breite, Tiefe und optionalem Versatz bilden eine geglättete Oberfläche.
 func _profile(bone: int, color: Color, x: float, z: float, rings: Array, kind := 0.0, sides := 0):
@@ -86,16 +103,40 @@ func _oval(bone: int, shade: Color, x: float, y: float, z: float, w: float, h: f
 		rings.append([y-h*cos(a),w*sin(a),d*sin(a)])
 	_profile(bone,shade,x,z,rings,kind,12)
 
+# Drahtfassung in der lokalen Ebene der Augen, am Kopfknochen befestigt.
+func _rim(side:int):
+	const N = 40
+	var base=vertex_count
+	surface.set_bones(PackedInt32Array([10,0,0,0]))
+	surface.set_weights(PackedFloat32Array([1,0,0,0]))
+	surface.set_uv(Vector2(0,2))
+	surface.set_uv2(Vector2.ZERO)
+	surface.set_color(Color("91663b").srgb_to_linear())
+	for i in N+1:
+		var a=TAU*i/N
+		var point=Vector3(.033*side+.024*cos(a),1.668+.019*sin(a),-.133+.004*side*cos(a))
+		for j in 7:
+			var b=TAU*j/6
+			var norm=Vector3(cos(a)*cos(b),sin(a)*cos(b),sin(b))
+			surface.set_normal(norm)
+			surface.add_vertex(point+.00132*norm)
+			vertex_count+=1
+			if i>0 and j>0:
+				var k=base+(i-1)*7+j-1
+				for idx in [k,k+1,k+7,k+1,k+8,k+7]: surface.add_index(idx)
+
 func _model(style: int) -> ArrayMesh:
+	vertex_count = 0
 	surface = SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var cloth := Color(COATS[style])
-	var role = [0,1,5,3,0,2,4,0,1,3,5,2,4,1,5,3][style]
+	var role = [0,1,5,3,0,2,4,0,1,3,5,2,4,1,5,3,5,2][style]
 	var model = load("res://assets/ensemble/role%d.res"%role).duplicate()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/actors/cloth.gdshader")
 	var cut = 3 if role in [3,4] else 0
 	mat.set_shader_parameter("tint",cloth)
+	mat.set_shader_parameter("brushed",role==5)
 	if style>=5:
 		mat.set_shader_parameter("hair_tone",[Vector3(0.35,0.19,0.12),Vector3.ONE,Vector3(1.32,0.68,0.42),Vector3(0.19,0.14,0.11)][style%4])
 	mat.set_shader_parameter("brow_map",load("res://assets/ensemble/map6_%d.res"%cut))
@@ -105,9 +146,23 @@ func _model(style: int) -> ArrayMesh:
 	mat.set_shader_parameter("iris_map",preload("res://assets/ensemble/map2_0.res"))
 	mat.set_shader_parameter("artist",style==0)
 	model.surface_set_material(0,mat)
-	if style not in [0,1,2,4]:
+	if style not in [0,1,2,4,16,17]:
 		surface = null
 		return model
+	if style==16:
+		for s in [-1,1]:
+			_rim(s)
+			_oval(10,Color("432c1b"),s*.068,1.671,-.067,.0016,.0017,.061,2)
+			_oval(10,GOLD,s*.062,1.671,-.128,.007,.0017,.002,2)
+			_profile(9,Color("332735"),.027*s,-.112,[[1.438,.002,.001,0,s*.02],[1.443,.015,.006,0,s*.014],[1.457,.028,.012],[1.464,.028,.009],[1.478,.016,.006,0,s*.014],[1.483,.002,.001,0,s*.02]])
+		_oval(10,GOLD,0,1.675,-.135,.011,.0014,.0012,2)
+		_oval(9,INK,0,1.46,-.114,.013,.014,.013)
+	if style==17:
+		_profile(9,Color("771628"),0,0,[[1.453,.079,.115,0,.022],[1.468,.095,.123],[1.474,.096,.122],[1.478,.094,.116],[1.488,.098,.119],[1.506,.093,.106],[1.531,.079,.086]])
+		_profile(9,GOLD,0,0,[[1.49,.098,.119],[1.492,.098,.119]],2)
+		_profile(9,Color("9b3341"),0,0,[[1.504,.095,.108],[1.514,.088,.103]])
+		for j in 3:
+			_oval(9,GOLD,-.067,1.29+j*.046,-.149+j*.006,.008,.008,.004,2)
 	if style==2:
 		_oval(9,LINEN,0,1.31,-0.146,0.028,0.014,0.008)
 	if style==4:
@@ -159,24 +214,32 @@ func expression(t: float) -> Vector2:
 	return Vector2(blink,smile)
 
 func _pose(a: float, t: float):
-	outfit.set_instance_shader_parameter("expression",expression(t))
+	var face := expression(t)
+	if face.distance_squared_to(last_expression)>.000025:
+		outfit.set_instance_shader_parameter("expression",face)
+		last_expression=face
 	var wave := sin(a)*stride
 	var breath := sin(t*2.35)
 	var sway := cos(a)*stride
-	set_bone_pose_position(0,Vector3(0.024*sway,-wave*wave*0.067-bend*0.21-0.395*sitting,0))
-	set_bone_pose_rotation(9,Quaternion.from_euler(Vector3(-bow*0.47-0.02-0.009*breath-0.11*bend,0.114*wave+0.019*sin(t),-0.035*sway)))
-	set_bone_pose_rotation(10,Quaternion.from_euler(Vector3(0.013*breath+0.078*bend,-0.084*wave+0.09*sin(t*1.14),0.021*sway)))
+	var ease := (1.-stride)*(1.-sitting)*(1.-clap)
+	var shift := ease*sin(t*.71+style_id)
+	set_bone_pose_position(0,Vector3(0.024*sway+.013*shift,-wave*wave*0.036-bend*0.21-0.395*sitting,0))
+	set_bone_pose_rotation(9,Quaternion.from_euler(Vector3(-bow*0.47-0.02-0.009*breath-0.11*bend,0.114*wave+0.019*sin(t),-0.035*sway-.027*shift)))
+	set_bone_pose_rotation(10,Quaternion.from_euler(Vector3(0.013*breath+0.078*bend+0.014*sin(t*1.97),-0.084*wave+0.08*sin(t*1.14)+0.029*sin(t*.71),0.021*sway)))
+	var still := stride==0. and bend==0.
 	for i in [1,3]:
 		var sign_x := 1 if i==1 else -1
 		var swing: float = wave*sign_x
 		var lift := maxf(0.0,sway*sign_x)
 		var beat = 0.5+0.5*sin(t*(16.0+style_id*0.24))
-		var arm = -0.44*swing-0.083+0.02*breath+0.35*sitting+0.28*clap+flourish*(1.26+0.13*sin(t*5+sign_x))+reach*1.25
-		var spread = 0.1+0.02*breath+flourish*(0.49+0.37*sin(t*3))
+		var arm = .069*ease*sin(t*.81+sign_x*style_id)-0.44*swing-0.083+0.02*breath+0.35*sitting+0.28*clap+flourish*(1.26+0.13*sin(t*5+sign_x))+reach*1.25+conducting*(1.85+0.28*sin(t*6+sign_x))+playing*(.44+.11*sin(t*6))
+		var spread = 0.1+0.02*breath+flourish*(0.49+0.37*sin(t*3))+conducting*.63+playing*.08
 		set_bone_pose_rotation(i,Quaternion.from_euler(Vector3(arm,0,-sign_x*spread)))
-		set_bone_pose_rotation(i+1,Quaternion.from_euler(Vector3(0.22+stride*0.19-0.118*swing+0.7*sitting+0.57*clap,-sign_x*clap*(0.7+beat*0.39),sign_x*(sitting*0.17+clap*0.39))))
+		set_bone_pose_rotation(i+1,Quaternion.from_euler(Vector3(0.22+.12*ease*(1.+sign_x*shift)+stride*0.19-0.118*swing+0.7*sitting+0.57*clap+conducting*.39+playing*.49,-sign_x*clap*(0.7+beat*0.39),sign_x*(sitting*0.17+clap*0.39))))
+		if still and rest_pose==sitting: continue
 		var thigh := swing*0.445+0.076*stride+bend*0.72+0.3*lift+1.48*sitting
 		var knee := -0.78*lift-1.44*bend-1.46*sitting
 		set_bone_pose_rotation(i+4,Quaternion(Vector3.RIGHT,thigh))
 		set_bone_pose_rotation(i+5,Quaternion(Vector3.RIGHT,knee))
 		set_bone_pose_rotation(11 if i==1 else 12, Quaternion(Vector3.RIGHT,-thigh-knee-0.26*lift))
+	rest_pose=sitting if still else -1.

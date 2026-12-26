@@ -1,10 +1,12 @@
 # Kunststück
 
-Aurel Sand ist für einen Abend im Kaltbrunner Varieté „Zum Goldenen Ärmel“ gebucht. Zwischen Kasse, Loge und Bühne folgt er dem Direktor Bruno Kessel. Während seiner Nummer darf er auf die Bühne. Dann schauen allerdings auch alle hin.
+Der Magier Aurel Sand reist durch Kaltbrunn. Im Varieté wendet sich das Publikum zur Bühne, während der Direktor zur Loge geht. Im Opernhaus verschluckt das Tutti jedes Geräusch. Auf der Zeltwiese braucht Aurel ein Stück Stoff, um sich den Blicken der Wachen zu entziehen.
 
-[**Kessel in Bewegung**](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/kessel.mp4) · [Der Beifall im Spiel](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/beifall.mp4) · [Bühnenbild in 4K](preview/beifall.png)
+[**Beide neuen Schauplätze im Film**](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/tour.mp4) · [Der Takt in 4K](preview/takt.png) · [Kein Dach in 4K](preview/zelt.png)
 
-![Bruno Kessel vor dem Publikum im Varieté](preview/kessel.png)
+| [Emil Roth](preview/roth.png) | [Halva Brandt](preview/brandt.png) |
+|---|---|
+| ![Roth in Elfenbein mit schmaler Drahtbrille](preview/roth.png) | ![Brandt im ockerfarbenen Jackett mit rotem Halstuch](preview/brandt.png) |
 
 ## Spielen
 
@@ -14,7 +16,12 @@ Das eigenständige 3D-Schleichspiel läuft mit **Godot 4.8 Stable**, Forward+ un
 godot --path .
 ```
 
-Der erste Auftrag „Der Eröffnungstrick“ enthält vier Bereiche, 45 Nichtspielerfiguren, vier Gelegenheiten, drei Ausgänge und fünf Kostüme. Wähle im Koffer vier Zauber, drei Requisiten und eine Große Nummer. Wer ohne Zauber spielen will, kann sich zuerst beim Gast links im Saal umhören. Mit dem Abschluss der Mission wird der Fortschritt lokal in `user://kampagne.json` gespeichert.
+Der erste Auftrag „Der Eröffnungstrick“ enthält vier Bereiche, 45 Nichtspielerfiguren, vier Gelegenheiten, drei Ausgänge und fünf Kostüme. Wähle im Koffer vier Zauber, drei Requisiten und eine Große Nummer. Wer ohne Zauber spielen will, kann sich zuerst beim Gast links im Saal umhören. Ein erfolgreicher Ausgang schaltet jeweils den nächsten Auftrag frei. Der Fortschritt wird lokal in `user://kampagne.json` gespeichert.
+
+- **Die Probe** spielt im Opernhaus mit 60 Figuren. Am Eingang stehen vier Anschläge. Mit E an der Bühnenmarke vormerken und um 12:00 beim Einsatz bleiben. Während des Tutti können Zeugen weiterhin sehen. Der hörbare Takt setzt in den Pausen aus.
+- **Das Zelt** spielt im Freien mit 40 Figuren. Mit E lassen sich an den Tierwagen zwei Tücher spannen und wieder einrollen. Um 12:00 hebt der Wind die Zeltbahn an. Für den tiefen Blick zwischen den Wagen in der Mitte der Wiese stehen.
+
+Beide Aufträge haben je vier Gelegenheiten, drei Ausgänge und fünf Kostüme. Die Zeiten beziehen sich auf die Uhr im Spiel.
 
 | Eingabe | Aktion |
 |---|---|
@@ -30,25 +37,32 @@ Der erste Auftrag „Der Eröffnungstrick“ enthält vier Bereiche, 45 Nichtspi
 
 ![Aurel auf der Bühne, im Lichtstreifen steht Kessel, rechts fallen die Karten.](preview/beifall.png)
 
-## Entwicklungsstand M1
+## Entwicklungsstand M2
 
-Die [Figuren](assets/ensemble/QUELLEN.md) verwenden sechs angepasste Modelle mit verschiedenen Frisuren, Stoffen und Körpermaßen. Haut, Augen, Lider, Mundwinkel und Hände sind Teil der animierten 3D-Modelle. In der Nähe fallen noch wiederkehrende Gesichter, scharfe Haaransätze und vereinfachte Handbewegungen auf. Die Räume sind unterschiedlich weit ausgestaltet. Der Ton steht aus.
+Die [Figuren](assets/ensemble/QUELLEN.md) verwenden sechs angepasste Modelle. Gesichtsform, Hautton, Bartschatten, Körpermaße, Stoffe und Gesten variieren. Die Nahaufnahmen zeigen den aktuellen Stand. Die Haaransätze sind noch hart, Gesichter wiederholen sich und die Hände treffen Instrumente nur näherungsweise. Derzeit gibt in der Oper ein kurzer Schlag den Takt vor. Der Orchesterton steht aus.
 
-Für die Porträtaufnahme steht Kessel vor einer eigenen Prüfkamera im Spielraum. Beim Beifall läuft die normale Spielkamera. Die beiden stummen Filme entstehen mit festem Zeitschritt in Godots Filmaufnahme. Die Wiedergabe mit 60 Bildern pro Sekunde ist kein Leistungstest.
+Die Porträts entstanden mit einer eigenen Prüfkamera im Varieté. Die Szenenbilder zeigen die normale Spielkamera aus einem Entwicklerstart kurz vor dem Einsatz. Die stummen Filme sind Aufnahmen mit festem Zeitschritt in Godot. Für Bildzeiten gibt es eigene Messläufe.
+
+[Bruno Kessel](preview/kessel.png) · [Kessel in Bewegung](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/kessel.mp4) · [Der Beifall im Spiel](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/beifall.mp4)
+
+![Der Takt im Opernhaus](preview/takt.png)
 
 ## Direkt zur Bühne und zu den Tests
 
 ```sh
-godot --path . -- --dev --moment
+godot --path . -- --dev --venue=opera --moment
+godot --path . -- --dev --venue=circus --moment
+godot --path . -- --dev --venue=opera --way
 godot --headless --path . --script tests/run_tests.gd
-godot --headless --path . --fixed-fps 30 -- --dev --play --route=trap
-godot --path . --resolution 1920x1080 -- --dev --normal --long
-godot --path . --resolution 1920x1080 -- --dev --bench
+godot --headless --path . --fixed-fps 30 -- --dev --venue=opera --play --route=zug
+godot --path . --resolution 1920x1080 -- --dev --venue=opera --normal --long
+godot --path . --resolution 1920x1080 -- --dev --venue=circus --bench
 ```
 
-- `--moment` beginnt vier Sekunden vor dem Beifall. Im Entwicklermodus bleibt der Spielstand unberührt.
-- Die automatisierte Route akzeptiert `trap`, `loge` oder `wash`. Sie nutzt beschleunigte Spielzeit für Wartezeiten und Wege. Grafische Durchläufe schreiben Bilder nach `user://selfcheck/M1/`. Das Skript `tests/check_selfcheck.gd` dient der Prüfung eines separaten lokalen Bildarchivs.
-- `--normal --long` misst den Beifall und drei Wege durch den Saal mit 45 Figuren. `--bench` belastet dieselbe Szene mit 120 Figuren. Einzelne Bilder überschreiten 16,67 ms auf dem getesteten M5 Max. Die Windows-Messung mit RTX 3060 oder RX 6600 steht aus.
+- `--dev` öffnet alle drei Aufträge und schreibt keinen Fortschritt. `--venue` wählt `opening`, `opera` oder `circus`. Mit `--moment` beginnt der Auftrag vier Sekunden vor der jeweiligen Szene.
+- In Akt I bleiben die späteren Künste gesperrt. Zum Erproben funktioniert `--way` mit `--dev`. Taste 1 springt zum sichtbaren Ziel, 2 setzt eine Marke, Umschalt+2 ruft die erste und Umschalt+Alt+2 die zweite auf. Taste 3 nimmt beim Schritt einen kleinen Gegenstand mit. G löst die Große Reise zur ersten Marke aus, Alt+G zur zweiten. Mit `--still` ist G die Große Stille.
+- `--play` verwendet beschleunigte Wege und Wartezeiten. Im Varieté funktionieren `trap`, `loge` oder `wash`. In Oper und Zirkus sind es `zug`, `kasse`, `seil` oder `pass`. Grafische Durchläufe schreiben nach `user://selfcheck/`. Das Skript `tests/check_selfcheck.gd` prüft das separate lokale Bildarchiv.
+- `--normal --long` misst den Moment und drei Hin- und Rückwege mit normaler Besetzung, `--bench` den Moment mit 120 Figuren. Einzelne lange Bilder sind noch möglich. Die Windows-Messung mit RTX 3060 oder RX 6600 steht aus.
 - Bei der Navigation meldet Godot Rundungen für Agentenradius und maximale Stufenhöhe.
 
 Der ursprüngliche [Korridor aus M0](preview/der-erste-blick.png) bleibt über `godot --path . res://scenes/venues/toolchain_test.tscn` spielbar.

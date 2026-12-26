@@ -36,6 +36,13 @@ func step(i, n):
 		print("WEG ",Database.opportunities[i]," ",n)
 
 func opportunities(s, station, reached):
+	if Database.current!="opening":
+		for i in 4:
+			var end = Database.V.get_meta("deadlines")[i]
+			if progress[i] in [-1,3]: continue
+			if s>=end+Database.TOUR.get_meta("window") or (s>=end and progress[i]<2): step(i,-1)
+			elif s>=end and progress[i]==2 and station=="route"+str(i) and reached: step(i,3)
+		return
 	for i in 4:
 		if progress[i] in [-1,3]: continue
 		if s>=Database.V.get_meta("deadlines")[i] and (i!=3 or progress[i]<2):
@@ -47,7 +54,7 @@ func kill(seconds, how, count):
 	if victim: return
 	victim = "floor"
 	kill_time = seconds
-	on_stage = seconds>=Database.V.get_meta("show_start") and seconds<Database.V.get_meta("applause")
+	on_stage = seconds>=Database.V.get_meta("show_start") and seconds<Database.V.get_meta("applause")+int(Database.current!="opening")
 	method = how
 	witnesses = count
 	EventBus.target_died.emit(how)
@@ -64,7 +71,7 @@ func can_exit(id):
 func tasks():
 	var done = []
 	for i in 4:
-		if [on_stage,Magic.casts==0,silent,not GameState.knockout][i]: done.append(Database.M.get_meta("challenges")[i])
+		if [on_stage,Magic.casts==0,silent,not GameState.knockout][i]: done.append(Database.missions[Database.current].get_meta("challenges")[i])
 	return done
 
 func evaluate(s):

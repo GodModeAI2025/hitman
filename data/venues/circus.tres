@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+resource_name = "Das Zelt"
+metadata/seed = 1978
+metadata/start = Vector3(0,0.01,15)
+metadata/show = Vector3(0,0.01,5)
+metadata/show_start = 708
+metadata/applause = 720
+metadata/places = {"stage":Vector3(0,0,5),"portal":Vector3(0,0,17.4),"yard":Vector3(16.9,0,13),"hatch":Vector3(-16.9,0,13),"staff":Vector3(-2.8,0,14.4),"suit":Vector3(4.5,0,14.4),"case":Vector3(-6,0,16.3),"trunk":Vector3(6,0,16.3),"ledger":Vector3(15,0,1.9),"desk":Vector3(15,0,5.9),"note0":Vector3(-9.2,0,12.6),"note1":Vector3(-4.8,0,12.6),"note2":Vector3(3.1,0,12.6),"note3":Vector3(9.2,0,12.6),"rig0":Vector3(-11,0,6),"rig1":Vector3(10.5,0,7),"rig2":Vector3(-9,0,1),"rig3":Vector3(9.8,0,1),"screen0":Vector3(-5,0,5),"screen1":Vector3(5,0,5)}
+metadata/labels = {"portal":"Haupteingang","yard":"Personalausgang","hatch":"Seitentor","case":"Koffer öffnen","trunk":"Truhe öffnen","ledger":"Blatt der Zunft lesen","desk":"Schreibtisch","note0":"Anschlag lesen","note1":"Telefonnotiz lesen","note2":"Ablauf lesen","note3":"Einladung lesen","stage":"Kartentrick zeigen","staff":"Fuhrmannsjacke anlegen","suit":"Besucheranzug anlegen","rig0":"Spannleine lockern","rig1":"Kasse umstellen","rig2":"Zugleine spannen","rig3":"Schlüssel übernehmen","screen0":"Segeltuch aufspannen","screen1":"Segeltuch aufspannen"}
+metadata/home = [Vector3(14,0,4),Vector3(13,0,4),Vector3(-14,0,9),Vector3(16,0,10),Vector3(-12,0,9),Vector3(-9,0,-6),Vector3(-10,0,-2),Vector3(10,0,-2),Vector3(14,0,1),Vector3(-15,0,5),Vector3(15,0,10)]
+metadata/patrol = [Vector3(0,0,0),Vector3(0,0,0),Vector3(-17,0,8),Vector3(14,0,11),Vector3(-11,0,11),Vector3(-11,0,-5),Vector3(-8,0,1),Vector3(8,0,1),Vector3(16,0,6),Vector3(-17,0,5),Vector3(14,0,8)]
+metadata/stations = {"desk":Vector3(14,0,4),"pit":Vector3(-10,0,3),"foyer":Vector3(7,0,9),"rest":Vector3(-5,0,9),"cue":Vector3(0,0,-5.7),"bow":Vector3(0,0,1.9),"escape":Vector3(0,0,17),"route0":Vector3(-11,0,3.8),"route1":Vector3(10,0,5),"route2":Vector3(-9,0,-1.7),"route3":Vector3(10,0,-1.6)}
+metadata/schedule = [[0,"desk"],[180,"pit"],[360,"foyer"],[540,"rest"],[630,"cue"],[719,"bow"],[750,"desk"],[900,"rest"],[1100,"foyer"],[1200,"route0"],[1290,"pit"],[1380,"route1"],[1470,"desk"],[1560,"route2"],[1650,"rest"],[1740,"route3"],[1830,"foyer"]]
+metadata/challenges = ["Das Ziel bei seinem Auftritt treffen","Keinen Zauber wirken","Ungesehen durch den Personalausgang gehen","Niemanden bewusstlos schlagen"]
+metadata/venue = "Wanderzirkus Brandner"
+metadata/target = "Halva Brandt"
+metadata/surname = "Brandt"
+metadata/count = 40
+metadata/rooms = ["Wiese","Zelt","Tierwagen","Kasse"]
+metadata/access = [1,2,2,2]
+metadata/disguises = ["Artist","Fuhrmann","Wache","Zuschauer","Verwalter"]
+metadata/opportunities = ["Der lose Mast","Die leere Kasse","Das Fallnetz","Der Schlüsselbund"]
+metadata/hints = ["Brandt prüft um 20:00 den Mast links. Löse die Spannleine am roten Rad. Die Arbeiter kennen das Geräusch.","Die Kasse wird um 23:00 geleert. Verlege die Abholung zum rechten Wagen. Brandt kommt allein. Achtung, Fingerabdrücke.","Um 26:00 prüft Brandt das Netz links am Zelt. Ziehe die Leine dort vorab an und löse sie aus, wenn er darunter steht. Der Haken scheppert.","Um 29:00 kommt Brandt zum rechten Zelteingang. Nimm dort den Schlüsselbund und die Schärpe seines Verwalters. Der Verlust fällt auf."]
+metadata/fail_state = ["Mast abgenommen","Geld gezählt","Netz eingerollt","Schlüssel zurückgegeben"]
+metadata/brief = "Vor Kaltbrunn   /   Wanderzirkus Brandner, Abend\n\nHalva Brandt handelt mit Tieren und Menschen. Das helle Jackett verrät ihn. Um 12:00 verlässt er die Manege. Beobachten Sie ihn zwischen den Wagen. Aus den beiden Stoffrollen an den Tierwagen lassen sich Sichtschirme spannen. Vier Anschläge am Eingang zeigen seinen Ablauf."
+metadata/ledger = "Die Zunft, Blatt 3   ·   Auf der Rückseite eines Fahrscheins stehen Namen in einem Kreis. Einer davon gehört einem Mann, dessen Platz im Wagen leer blieb."
+metadata/letter = "Lieber Sand,\n\nIn der letzten Kiste lagen keine Tiere. Nur Briefe einer Frau, die mit den Toten spricht. Eine Einladung zum Salon liegt bei.\n\nOskar Reim"
+metadata/help = ["12:00   Windstoß zwischen den Tierwagen","Brandt trägt ein helles Jackett. E spannt die Segeltücher."]
+metadata/map = [[139,40,278,141,"Zelt",2],[0,193,160,91,"Tierwagen",2],[397,193,160,91,"Kasse",2],[165,186,227,264,"Wiese",1]]

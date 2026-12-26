@@ -1,9 +1,12 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 instance uniform vec2 expression = vec2(0.);
+instance uniform vec4 character = vec4(1.,1.,1.,0.);
+instance uniform vec3 uniform_color = vec3(0.);
 instance uniform float glint = 0.;
 uniform vec3 tint : source_color;
 uniform bool artist;
+uniform bool brushed;
 uniform vec3 hair_tone = vec3(1.0);
 uniform sampler2D brow_map : source_color, filter_linear_mipmap;
 uniform sampler2D suit_map : source_color, filter_linear_mipmap;
@@ -18,8 +21,23 @@ void vertex() {
 	if (UV2.x>.5 && UV2.x<1.5) {
 		VERTEX += (COLOR.rgb*255.-128.)/6000. * mix(expression.x,expression.y,COLOR.a);
 	}
+	if (UV2.x>.5 && UV2.y>1.515) {
+		float chin = 1.-smoothstep(1.55,1.67,UV2.y);
+		VERTEX.x *= mix(character.y,character.x,chin);
+	}
+	if (brushed && UV2.x>2.5 && UV2.x<3.5) {
+		float fringe = (1.-smoothstep(1.65,1.763,VERTEX.y))*(1.-smoothstep(-.105,-.054,VERTEX.z));
+		VERTEX.y+=.051*fringe;
+		VERTEX.z-=.004*fringe;
+	}
 	local = VERTEX;
 	outward = NORMAL;
+}
+
+float grain(vec2 cell) {
+	vec3 v=fract(cell.xyx*vec3(.1031,.11369,.13787));
+	v += dot(v,v.yzx+19.19);
+	return fract((v.x+v.y)*v.z);
 }
 
 float stitch(float d, float r) {
@@ -32,31 +50,31 @@ void fragment() {
 	float part=UV2.x;
 	if(part>0.5) {
 		base = pow(base,vec3(2.2));
-		if(part<1.5) base=texture(face_map,UV).rgb*.58;
-		else if(part<2.5) base=texture(iris_map,UV).rgb*.69;
+		if(part<1.5) base=texture(face_map,UV).rgb*.59*character.z;
+		else if(part<2.5) base=texture(iris_map,UV+vec2(.003*sin(expression.y*33.),0.)).rgb*.73;
 		else if(part<3.5) {
 			vec4 hair=texture(hair_map,UV);
 			if(hair.a<.32) discard;
-			base=hair.rgb*hair_tone*.74+vec3(.083,.039,.019)*(1.-hair.a);
+			base=hair.rgb*hair_tone*(.77+.5*(grain(floor(UV*vec2(740.,18.)))-.5)*(1.-smoothstep(.001,.003,fwidth(UV.x))))+vec3(.114,.071,.047)*(1.-hair.a);
 		}
 		if(part>5.5) {
 			vec4 brows=texture(brow_map,UV);
 			if(brows.a<.32) discard;
-			base=brows.rgb*.51+vec3(.085,.044,.023)*(1.-brows.a);
+			base=brows.rgb*.72+vec3(.102,.054,.03)*(.23+.82*(1.-brows.a));
 		} else if(part>4.5){
 			base = texture(suit_map,UV).rgb;
 			float brightness=pow(dot(base,vec3(.3,.59,.11)),.455);
-			vec3 dyed = tint * clamp(pow(brightness*6.1,1.42),.2,2.);
+			vec3 dyed = (uniform_color.x>0. ? uniform_color : tint) * clamp(pow(brightness*6.1,1.42),.2,2.);
 			base = mix(dyed,base,smoothstep(.22,.62,brightness));
 			base *= mix(.53,1.,smoothstep(.77,1.03,UV2.y));
 		}
 	}
-	float weave = sin((local.x+local.z)*1310.)*sin(local.y*1560.);
+	float weave = sin(UV.x*3920.)*sin(UV.y*4190.);
 	float edge = 1.-max(0.,dot(NORMAL,VIEW));
 	float pattern = 0.;
 	bool metal = part<.5 && UV.y>1.5;
 	if ((part>4.5 && part<5.5) || (part<.5 && UV.y<0.5)) {
-		float fold = sin(local.y*77.+sin(UV.x*18.)*2.85);
+		float fold = sin(UV2.y*77.+sin(UV.x*18.)*2.85);
 		base *= 1.+(.05+.065*abs(outward.y))*fold;
 		float fabric = 1.0-0.18*abs(sin(UV.x*18.85+sin(local.y*30.)*0.8));
 		base *= fabric * (1.0+0.085*weave*clamp(1.0-length(fwidth(local))*200.,0.,1.));
@@ -83,12 +101,26 @@ void fragment() {
 		vec3 light = normalize(VIEW+vec3(-.21,.14,0.));
 		EMISSION += vec3(.34,.28,.24)*(1.-smoothstep(.85,2.,-VERTEX.z))*pow(max(0.,dot(NORMAL,light)),440.);
 	}
-	if (part>.5 && part<1.5) {
-		float pore = fract(52.982 * fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))));
-		base *= vec3(.91,.93,.97)*(.97+.06*pore);
-		BACKLIGHT = base*vec3(.12,.06,.03);
+	if (part>.5 && part<1.5 && -VERTEX.z<4.) {
+		// Feinstruktur sitzt auf der Haut und blendet mit der Pixelgröße aus.
+		float detail = (1.-smoothstep(.00046,.0024,length(fwidth(local))))*(1.-smoothstep(2.,4.,-VERTEX.z));
+		float pore = grain(floor(UV*4560.))-.5;
+		vec3 low = textureLod(face_map,UV,3.).rgb*.59*character.z;
+		vec3 delta=clamp(base-low,vec3(-.043),vec3(.043));
+		float beard=(1.-smoothstep(1.555,1.645,UV2.y))*smoothstep(1.512,1.533,UV2.y)*character.w;
+		base *= mix(vec3(1.),vec3(.96,.95,1.),detail)*(1.+detail*.10*pore);
+		base = mix(base,base*vec3(.57,.65,.76),beard*(.59+detail*.69*pore)*(1.-smoothstep(3.,4.,-VERTEX.z)));
+		base+=delta*.78*detail;
+		float h = dot(delta,vec3(.28,.6,.12))+.009*pore;
+		vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
+		vec3 r = cross(dy,NORMAL), s = cross(NORMAL,dx);
+		float det=dot(dx,r);
+		vec3 g = (r*dFdx(h)+s*dFdy(h))*sign(det);
+		NORMAL=normalize(NORMAL-clamp(g*.0016/max(abs(det),.0000001),vec3(-.19),vec3(.19))*detail);
+		BACKLIGHT = base*vec3(.22,.073,.043)*(1.-smoothstep(3.,4.,-VERTEX.z));
 	}
 	ALBEDO = base;
 	ROUGHNESS = metal?0.38:(part>1.5 && part<2.5 ? 0.21 : 0.65-0.25*pattern);
+	if(part>.5 && part<1.5) ROUGHNESS=.58+.12*(grain(floor(UV*1500.))-.5)*(1.-smoothstep(1.,2.,-VERTEX.z));
 	METALLIC = metal?0.62:0.35*pattern;
 }

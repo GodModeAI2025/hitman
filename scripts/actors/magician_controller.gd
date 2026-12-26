@@ -11,6 +11,9 @@ var speed_scale := 1.0
 var hands_busy := false
 var shoulder := 0.0
 var boom := 3.2
+var viewpoint := Vector3.ZERO
+var pitch_adjust := 0.0
+var orbit := 0.0
 @onready var camera: Camera3D = $Camera3D
 
 func _ready():
@@ -39,16 +42,18 @@ func _physics_process(delta):
 	if not dir.is_zero_approx():
 		body.rotation.y = rotate_toward(body.rotation.y,atan2(-dir.x,-dir.z),delta*9)
 	crouch = move_toward(crouch,1.0 if sneak else 0.0,delta*6.0)
-	body.step(get_position_delta().length(),delta,crouch)
+	body.step(get_position_delta().slide(Vector3.UP).length(),delta,crouch)
 	_place_camera()
 
 func _place_camera():
 	var offset: Vector3 = P.get_meta("camera_offset")
 	if mission:
+		orbit = lerp_angle(orbit,yaw,0.45) if absf(angle_difference(orbit,yaw))<0.7 else yaw
+		offset += viewpoint
 		shoulder = lerpf(shoulder,Input.get_axis("peek_left","peek_right"),0.18)
 		offset.x += shoulder*0.8
 	var pivot: Vector3 = global_position + Vector3.UP*(P.get_meta("eye_height")-0.21*crouch)
-	var desired := global_position + offset.rotated(Vector3.UP,yaw) - Vector3.UP*0.21*crouch
+	var desired := global_position + offset.rotated(Vector3.UP,orbit if mission else yaw) - Vector3.UP*0.21*crouch
 	var query := PhysicsRayQueryParameters3D.create(pivot,desired,1|64)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	camera_rays += 1
@@ -56,8 +61,8 @@ func _place_camera():
 	if mission:
 		# Bei einer freien Ecke gleitet die Kamera zurück, vor einer Wand stoppt sie sofort.
 		var gap = resolved.distance_to(pivot)
-		boom = minf(gap,boom+0.12)
+		boom = minf(gap,lerpf(boom,gap,.138))
 		resolved = pivot.move_toward(resolved,boom)
-		body.outfit.visible = boom>0.72
+		body.outfit.visible = boom>0.72 and viewpoint.y> -0.78
 	camera.global_position = resolved
-	camera.rotation = Vector3(deg_to_rad(P.get_meta("camera_pitch")),yaw,0)
+	camera.rotation = Vector3(deg_to_rad(P.get_meta("camera_pitch")+pitch_adjust),orbit if mission else yaw,0)

@@ -24,3 +24,5 @@ Die sechs bekleideten Spielfiguren verwenden CC0-Daten der MakeHuman Community. 
 | 5 | caucasian-male-young | middleage_caucasian_male | short03 |
 
 Die Rollennummern bezeichnen die Modelle. Figuren, Namen, Kostümteile wie Zylinder, Ansteckblume und Stickerei sowie die Bewegungsabläufe entstehen im Projekt. Das Spiel benötigt weder MakeHuman noch MPFB zur Laufzeit.
+
+Für die beiden neuen Hauptrollen in M2 bilden Modell 5 (Roth) und Modell 2 (Brandt) die Grundlage. Brillenfassung, Fliege, Tuch, Knöpfe, die Anpassungen der Gesichter und die Materialeffekte entstehen in `figure.gd` und `cloth.gdshader`. Die Porträts in der Vorschau sind Renderbilder der Spielmodelle.
