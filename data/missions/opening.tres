@@ -1,0 +1,28 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+resource_name = "Der Eröffnungstrick"
+metadata/arts = {"sleight":1,"illusion":1,"way":2,"mind":3}
+metadata/props = {"karten":["Karten",1,3],"seide":["Seidenschal",1,5],"muenze":["Münze",1,3],"kerze":["Kerze",1,0],"handschuh":["Handschuh",1,0],"spiegel":["Taschenspiegel",2,0],"rauch":["Rauchpapier",2,3],"dietrich":["Dietrich",2,8],"taube":["Taube",3,4],"ring":["Ring",3,0],"kiste":["Requisitenkiste",4,0],"fessel":["Fessel",4,60]}
+metadata/spells = {"handgriff":["Handgriff",5,0,1.0,1.5,"sleight","Schlüssel nehmen oder zurücklegen"],"tausch":["Tausch",10,2,1.0,3,"sleight","Plätze von Glas und Dose tauschen"],"knoten":["Knoten",8,1,1.0,4,"sleight","Den Riegel der Kohlenklappe lösen"],"doppel":["Doppel",20,3,0.9,10,"illusion","Abbild für acht Sekunden"],"kulisse":["Kulisse",25,5,0.6,10,"illusion","Sichtschutz für zwölf Sekunden"],"stimme":["Stimme",15,0,0.95,10,"illusion","Eine Stimme lenkt Blicke ab"],"gesicht":["Gesicht",30,0,0.8,0,"illusion","Wachenkostüm für höchstens zwei Minuten"],"grosse_hand":["Die große Hand",100,0,0.0,12,"sleight","Alle kleinen Dinge in Reichweite nehmen"],"grosser_vorhang":["Der große Vorhang",100,5,0.0,0,"illusion","Zwanzig Sekunden Dunkelheit im Bereich"]}
+metadata/traces = {"Wegspur":180,"Scheinrest":60,"Brandspur":-1,"Kiste":-1,"Abdruck":-1}
+metadata/score = {"categories":["Ziel","Zeugen","Spuren","Entdeckung","Methode","Nur ein Tod","Zeit","Kunststück"],"levels":[850,700,500,300,-9999],"names":["Schatten","Schleier","Sauber","Laut","Schlächter"],"points":[200,150,100,150,100,75,50,100],"penalties":[50,25,50],"quick":900}
+metadata/choices = ["handgriff","knoten","doppel","stimme","karten","muenze","handschuh","grosser_vorhang"]
+metadata/challenges = ["Kessel während der eigenen Nummer töten","Keinen Zauber wirken","Ungesehen durch die Bühnentür gehen","Niemanden bewusstlos schlagen"]
+metadata/titles = ["ruhig","wach","gesperrt"]
+metadata/catalogue = [[4,3,5],[4,3,5],[4,3,5],[3,2,4],[4,3,5],[4,3,5],[5,4,6],[4,3,5],[4,3,5],[5,4,6],[5,4,6],[4,3,5],[3,2,4],[5,4,6],[5,4,6],[5,4,6],[4,3,5],[4,1,5],[5,4,6],[5,4,6]]
+metadata/breath = 100.0
+metadata/trick = [4,30,8,60,3]
+metadata/lock = 20
+metadata/durations = {"doppel":8,"kulisse":12,"stimme":4,"gesicht":120,"grosser_vorhang":20}
+metadata/visibility = [25,35,0.6,0.25,1.2]
+metadata/noise = [0.6,0.75,0.7]
+metadata/suspicion = [12,6,4,30,15,8,10,20]
+metadata/limits = [25,60,90]
+metadata/bounds = [40,75,120]
+metadata/investigation = [90,15,0.4,0.6]
+metadata/timers = {"suit":1.5,"staff":1.5,"guard":3,"kessel":3,"big":3,"crate":2,"subdue":2,"finish":1.2,"arrest":2,"drop":30,"escape":60,"inspect":1,"decay":3,"body":2,"look":5}
+metadata/charges = 3
+metadata/letter = "Lieber Sand,\n\nKessels Verträge lagen heute früh im Foyer. Die Artisten haben sie mitgenommen. Von Ihrem eigenen Vertrag fand sich keine Spur.\n\nBehalten Sie den Frack. In der Oper hat man Sie bereits angekündigt.\n\nOskar Reim"
+metadata/brief = "Oskar Reim   ·   Kaltbrunn, 1978\n\nIhr Ziel ist Bruno Kessel, der Besitzer des Varietés Zum Goldenen Ärmel. Mit alten Verträgen erpresst er die Artisten der Zunft. Beenden Sie das heute Abend und verlassen Sie das Haus. Kessel hat keinen persönlichen Schutz.\n\nIhr Auftritt beginnt in Minute 18 und dauert vier Minuten. Um 24 kommt Kessel zum Dank auf die Bühne."
+metadata/ledger = "Die Zunft, Blatt 1   ·   Mit der Aufnahme tritt der Artist seinen Namen ab. Unter dem Siegel steht in verblasster Tinte ein zweites Mal mein Name. Diese Unterschrift ist nicht von mir."

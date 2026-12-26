@@ -1,49 +1,54 @@
 # Kunststück
 
-Ein 3D-Schleichspiel über den Bühnenmagier Aurel Sand. Im ersten spielbaren Techniktest führt sein Weg durch einen beleuchteten Korridor voller Gäste. Wer geradeaus auf die erste Tür rechts zuläuft, sieht, wie ein Beobachter heraustritt, sich umdreht und den Magier entdeckt.
+Aurel Sand ist für einen Abend im Kaltbrunner Varieté „Zum Goldenen Ärmel“ gebucht. Zwischen Kasse, Loge und Bühne folgt er dem Direktor Bruno Kessel. Während seiner Nummer darf er auf die Bühne. Dann schauen allerdings auch alle hin.
 
-[**Fünf Sekunden aus dem Spiel ansehen**](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/korridor.mp4) · [4K-Bild öffnen](preview/der-erste-blick.png)
+[**Kessel in Bewegung**](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/kessel.mp4) · [Der Beifall im Spiel](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/beifall.mp4) · [Bühnenbild in 4K](preview/beifall.png)
 
-![Der Beobachter in der rechten Tür entdeckt den Magier im Licht der Glasfenster.](preview/der-erste-blick.png)
+![Bruno Kessel vor dem Publikum im Varieté](preview/kessel.png)
 
-## Starten
+## Spielen
 
-Godot 4.8 Stable mit Forward+ und Jolt verwenden. Das Projekt läuft ohne Add-ons oder externe Spieldaten. Im Projektmanager `project.godot` importieren und F5 drücken. Alternativ im Projektordner starten, wenn Godot im Suchpfad liegt.
+Das eigenständige 3D-Schleichspiel läuft mit **Godot 4.8 Stable**, Forward+ und Jolt ohne Add-ons. Im Projektmanager `project.godot` importieren und F5 drücken oder im Projektordner starten.
 
 ```sh
 godot --path .
 ```
 
+Der erste Auftrag „Der Eröffnungstrick“ enthält vier Bereiche, 45 Nichtspielerfiguren, vier Gelegenheiten, drei Ausgänge und fünf Kostüme. Wähle im Koffer vier Zauber, drei Requisiten und eine Große Nummer. Wer ohne Zauber spielen will, kann sich zuerst beim Gast links im Saal umhören. Mit dem Abschluss der Mission wird der Fortschritt lokal in `user://kampagne.json` gespeichert.
+
 | Eingabe | Aktion |
 |---|---|
-| W, A, S, D | Laufen |
-| Umschalttaste halten | Gehen |
-| Strg oder rechte Maustaste halten | Schleichen |
-| Mit linker Maustaste ziehen | Kamera drehen |
-| Escape | Probe schließen |
+| W A S D, Umschalt, Strg oder rechte Maustaste | Laufen, gehen, schleichen |
+| Linke Maustaste ziehen, Q oder R | Kamera drehen, zur Seite lehnen |
+| E | Aktion am nächsten Objekt, Tür oder Truhe öffnen und schließen, Versteck verlassen |
+| F | In eine offene Truhe steigen, Kostüm wechseln, vorbereitete Bühnenkiste verschieben |
+| X | Getragene Person ablegen |
+| B | Blick des Magiers |
+| 1–4, G | Zauber, Große Nummer |
+| 5–7 oder Mausrad und kurzer Linksklick | Requisite einsetzen |
+| M, Esc | Karte, Pause und Hilfe |
 
-## Aktueller Umfang
+![Aurel auf der Bühne, im Lichtstreifen steht Kessel, rechts fallen die Karten.](preview/beifall.png)
 
-M0 umfasst den Korridor, zwei Türen, 60 Pfadfiguren und zehn Navigationsagenten. Die Figuren bewegen sich mit animierten Skeletten. Missionen, Magie, Spielstände und Ton folgen in späteren Entwicklungsständen.
+## Entwicklungsstand M1
 
-Die Sonne fällt durch fünf Rosettenfenster. Zwischen den Bleifassungen entstehen farbige Lichtstreifen auf Marmor und Teppich. Beim Öffnen der Tür wandert der Schatten des Türflügels über den Boden.
+Die [Figuren](assets/ensemble/QUELLEN.md) verwenden sechs angepasste Modelle mit verschiedenen Frisuren, Stoffen und Körpermaßen. Haut, Augen, Lider, Mundwinkel und Hände sind Teil der animierten 3D-Modelle. In der Nähe fallen noch wiederkehrende Gesichter, scharfe Haaransätze und vereinfachte Handbewegungen auf. Die Räume sind unterschiedlich weit ausgestaltet. Der Ton steht aus.
 
-Sobald der Beobachter den Magier entdeckt, läuft ein goldener Lichtbogen durch sein Sichtfeld. Beim Kontakt leuchtet die Stickerei auf dem Rücken des Magiers kurz auf. Der Bodenkeil bleibt sichtbar, solange der Blickkontakt besteht. Im Clip ist der Effekt ab etwa 2,2 Sekunden zu sehen.
+Für die Porträtaufnahme steht Kessel vor einer eigenen Prüfkamera im Spielraum. Beim Beifall läuft die normale Spielkamera. Die beiden stummen Filme entstehen mit festem Zeitschritt in Godots Filmaufnahme. Die Wiedergabe mit 60 Bildern pro Sekunde ist kein Leistungstest.
 
-Das Fenster startet mit 2560 × 1440 Pixeln, sofern die Anzeige es erlaubt. Der stumme Clip wurde mit Godots Filmaufnahme bei festem Zeitschritt erzeugt. Die Wiedergabe mit 60 Bildern pro Sekunde ist kein Leistungstest.
-
-## Prüfen
+## Direkt zur Bühne und zu den Tests
 
 ```sh
+godot --path . -- --dev --moment
 godot --headless --path . --script tests/run_tests.gd
-godot --path . --resolution 1920x1080 -- --dev --normal
+godot --headless --path . --fixed-fps 30 -- --dev --play --route=trap
+godot --path . --resolution 1920x1080 -- --dev --normal --long
 godot --path . --resolution 1920x1080 -- --dev --bench
-godot --path . --resolution 1920x1080 -- --dev --hd
 ```
 
-- Der erste Befehl prüft Spielmechanik, Lichtquellen und den Ablauf des Sichtimpulses ohne grafische Ausgabe.
-- `--normal` läuft mit 70 Figuren für 300 Physiktakte nach der Aufwärmphase. `--bench` misst 300 gerenderte Bilder mit 120 Figuren rund um den ersten Blick. Beide schreiben Bildzeiten, Anzahl der Bilder über 16,67 und 33 ms, Sichtstrahlen und Zeichenaufrufe ins Terminal.
-- `--hd` speichert vier PNGs im ausgegebenen Benutzerordner. Das Auslesen der Grafikkarte kann einzelne Bilder verzögern.
-- `tests/check_selfcheck.gd` prüft das lokale Abnahmearchiv mit den ursprünglichen Vergleichsbildern und dem Bericht. Diese Unterlagen sind vom öffentlichen Projekt getrennt.
+- `--moment` beginnt vier Sekunden vor dem Beifall. Im Entwicklermodus bleibt der Spielstand unberührt.
+- Die automatisierte Route akzeptiert `trap`, `loge` oder `wash`. Sie nutzt beschleunigte Spielzeit für Wartezeiten und Wege. Grafische Durchläufe schreiben Bilder nach `user://selfcheck/M1/`. Das Skript `tests/check_selfcheck.gd` dient der Prüfung eines separaten lokalen Bildarchivs.
+- `--normal --long` misst den Beifall und drei Wege durch den Saal mit 45 Figuren. `--bench` belastet dieselbe Szene mit 120 Figuren. Einzelne Bilder überschreiten 16,67 ms auf dem getesteten M5 Max. Die Windows-Messung mit RTX 3060 oder RX 6600 steht aus.
+- Bei der Navigation meldet Godot Rundungen für Agentenradius und maximale Stufenhöhe.
 
-Die Bildausgabe ist mit dem Bildschirm synchronisiert. Die gerenderten Kurztests liefen auf einem Apple M5 Max. Die Windows-Messung mit RTX 3060 oder RX 6600 steht aus. Beim Backen des Navigationsnetzes meldet Godot zwei Rundungen für Agentenradius und Stufenhöhe.
+Der ursprüngliche [Korridor aus M0](preview/der-erste-blick.png) bleibt über `godot --path . res://scenes/venues/toolchain_test.tscn` spielbar.

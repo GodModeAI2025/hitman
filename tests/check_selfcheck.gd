@@ -21,4 +21,27 @@ func _initialize():
 				push_error(path+" fehlt oder hat die falsche Größe")
 				errors += 1
 	print("M0 · 2 Durchläufe, 8 Bilder, 2 Messwerte · Fehler ",errors)
+	report = FileAccess.get_file_as_string("res://docs/REPORT_M1.md")
+	for n in [1,2,3]:
+		var folder = "res://docs/selfcheck/M1/pass%d/"%n
+		var log_text = FileAccess.get_file_as_string(folder+"run.log")
+		var fps = ""
+		for line in log_text.split("\n"):
+			if line.begins_with("FPS min "): fps = line.get_slice(" | ",0)
+		if fps.is_empty() or not report.contains("pass%d · "%n+fps) or not log_text.contains("Zauber 0 · Bilder 12"):
+			push_error(folder+"Messung oder Spielende fehlt")
+			errors += 1
+		var files = DirAccess.get_files_at(folder)
+		var total := 0
+		for file in files:
+			if not file.ends_with(".png"): continue
+			var img = Image.load_from_file(folder+file)
+			if not img or img.get_size()!=Vector2i(1920,1080) or not log_text.contains("BILD "+file.get_basename()+" ·"):
+				push_error(folder+file+" ohne Log oder falsche Größe")
+				errors += 1
+			total += 1
+		if total!=12 or not ("moment_a.png" in files and "moment_b.png" in files) or not (log_text.contains("BILD moment_a · 1320.") and log_text.contains("BILD moment_b · 1320.")):
+			push_error(folder+"Bildsatz unvollständig")
+			errors += 1
+	print("M0 und M1 · Fehler ",errors)
 	quit(0 if errors==0 else 1)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+resource_name = "Zum Goldenen Ärmel"
+metadata/seed = 1978
+metadata/start = Vector3(0,0.01,-16.44)
+metadata/show = Vector3(-0.88,0.66,1.58)
+metadata/rooms = ["Zuschauerraum","Bühne und Fundus","Verwaltung","Keller"]
+metadata/access = [1,2,3,3]
+metadata/levels = [1,2,3,1,4]
+metadata/disguises = ["Artist","Bühnenpersonal","Wache","Abendanzug","Kessel"]
+metadata/stations = {"desk":Vector3(18,0,-3),"box":Vector3(10.65,0,-8),"cash":Vector3(4,0.65,10),"phone":Vector3(16,0,-4),"visitor":Vector3(15,0,-2),"wash":Vector3(-8,0.65,10),"bow":Vector3(0,0,-6.1),"stage":Vector3(0,0.65,4),"escape":Vector3(0,0,-19.5)}
+metadata/schedule = [[0,"desk"],[360,"box"],[540,"phone"],[600,"box"],[720,"cash"],[810,"desk"],[900,"visitor"],[1080,"box"],[1260,"wash"],[1300,"bow"],[1330,"box"],[1440,"stage"]]
+metadata/show_start = 1080
+metadata/applause = 1320
+metadata/places = {"portal":Vector3(0,0,-19.6),"suit":Vector3(4,0,-18.95),"case":Vector3(-4,0,-19),"staff":Vector3(-6,0.65,7.3),"listen":Vector3(3,0.65,9.3),"cashdoor":Vector3(4,0.65,8),"complaint":Vector3(-9.7,0,-11),"box":Vector3(9.4,0,-8),"trap":Vector3(0,0.65,4),"crate":Vector3(-4,0.65,5.4),"yard":Vector3(9.55,0.65,6),"hatch":Vector3(-23.7,-2,-4),"window":Vector3(-21,-2,-7.65),"ledger":Vector3(19.6,0,-1.2),"desk":Vector3(18,0,-3.9),"mirror":Vector3(7,0.65,7.4),"closet":Vector3(8.7,0.65,10),"stage":Vector3(-0.88,0.65,1.58)}
+metadata/labels = {"portal":"Hauptportal","suit":"Abendanzug anlegen","case":"Koffer öffnen","staff":"Arbeitsjacke nehmen","listen":"An der Kasse lauschen","cashdoor":"Tür schließen","complaint":"Dem Gast zuhören","box":"Loge beobachten","trap":"Falltür und Seile prüfen","crate":"Kiste unter die Klappe schieben","yard":"Bühnentür zum Hof","hatch":"Kohlenklappe","window":"Hoffenster","ledger":"Vertrag im Safe lesen","desk":"Schreibtisch","mirror":"Spiegel","closet":"Schrank öffnen","stage":"Kartentrick zeigen"}
+metadata/opportunities = ["Die zweite Kasse","Der Gast mit der Beschwerde","Die Loge","Die Falltür"]
+metadata/deadlines = [810,1080,1260,1440]
+metadata/fail_state = ["Kasse geschlossen","Empfang beendet","Loge verlassen","Vorstellung vorbei"]
+metadata/answers = ["Lassen Sie sich das schriftlich geben.","Das wird sich schon legen."]
+metadata/radius = 1.65
+metadata/walk = 1.65
+metadata/belief = [0.6,0.35,0.35,0.15,0.05]
+metadata/home = [Vector3(18,0,-3),Vector3(16,0,-3),Vector3(-19,-2,-4),Vector3(11,0,-3),Vector3(-10,0,-14),Vector3(-5,0.65,5),Vector3(6,0.65,6),Vector3(3,0.65,10),Vector3(-3,0.65,10),Vector3(-7,0.65,3),Vector3(7,0.65,3)]
+metadata/patrol = [Vector3(0,0,0),Vector3(0,0,0),Vector3(-22,-2,-6),Vector3(11,0,-14),Vector3(-10,0,-5),Vector3(-5,0.65,1),Vector3(6,0.65,1),Vector3(1,0.65,10),Vector3(-6,0.65,10),Vector3(-7,0.65,6),Vector3(8,0.65,6)]

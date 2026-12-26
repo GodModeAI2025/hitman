@@ -6,6 +6,11 @@ var crouch := 0.0
 var yaw := 0.0
 var detection_scale := 1.0
 var camera_rays := 0
+var mission := false
+var speed_scale := 1.0
+var hands_busy := false
+var shoulder := 0.0
+var boom := 3.2
 @onready var camera: Camera3D = $Camera3D
 
 func _ready():
@@ -18,7 +23,7 @@ func _ready():
 func _unhandled_input(event):
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		yaw -= event.relative.x * 0.004
-	if event.is_action_pressed("ui_cancel"):
+	if not mission and event.is_action_pressed("ui_cancel"):
 		get_tree().quit()
 
 func _physics_process(delta):
@@ -28,7 +33,7 @@ func _physics_process(delta):
 	var walk := Input.is_action_pressed("walk_slow")
 	var speed: float = P.get_meta("sneak_speed" if sneak else ("walk_speed" if walk else "run_speed"))
 	detection_scale = P.get_meta("sneak_factor") if sneak else (P.get_meta("run_factor") if not walk and dir.length_squared()>0 else 1.0)
-	velocity = dir * speed
+	velocity = dir * speed * speed_scale if not hands_busy else Vector3.ZERO
 	velocity.y = -1.0
 	move_and_slide()
 	if not dir.is_zero_approx():
@@ -39,10 +44,20 @@ func _physics_process(delta):
 
 func _place_camera():
 	var offset: Vector3 = P.get_meta("camera_offset")
+	if mission:
+		shoulder = lerpf(shoulder,Input.get_axis("peek_left","peek_right"),0.18)
+		offset.x += shoulder*0.8
 	var pivot: Vector3 = global_position + Vector3.UP*(P.get_meta("eye_height")-0.21*crouch)
 	var desired := global_position + offset.rotated(Vector3.UP,yaw) - Vector3.UP*0.21*crouch
 	var query := PhysicsRayQueryParameters3D.create(pivot,desired,1|64)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	camera_rays += 1
-	camera.global_position = desired if hit.is_empty() else hit.position + hit.normal*0.15
+	var resolved = desired if hit.is_empty() else hit.position + hit.normal*0.15
+	if mission:
+		# Bei einer freien Ecke gleitet die Kamera zurück, vor einer Wand stoppt sie sofort.
+		var gap = resolved.distance_to(pivot)
+		boom = minf(gap,boom+0.12)
+		resolved = pivot.move_toward(resolved,boom)
+		body.outfit.visible = boom>0.72
+	camera.global_position = resolved
 	camera.rotation = Vector3(deg_to_rad(P.get_meta("camera_pitch")),yaw,0)

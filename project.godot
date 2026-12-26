@@ -1,10 +1,10 @@
-; Kunststück · M0
+; Kunststück · M1
 config_version=5
 
 [application]
 
 config/name="Kunststück"
-run/main_scene="res://scenes/venues/toolchain_test.tscn"
+run/main_scene="res://scenes/venues/variete.tscn"
 run/max_fps=0
 config/features=PackedStringArray("4.8", "Forward Plus")
 

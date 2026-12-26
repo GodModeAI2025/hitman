@@ -1,5 +1,14 @@
 # Änderungen
 
+## 26.12.2026 · M1 · Der Eröffnungstrick
+
+- Das Spiel startet im Varieté. Hauptmenü, Koffer, Pause, Karte, Auftrag, Bilanz und lokaler Spielstand gehören zur ersten Mission.
+- Kessel bewegt sich zwischen Büro, Loge, Kasse und Bühne. Kostüm, Zeugen, Geräusche, Sicht und Untersuchung beeinflussen die Wege durch das Haus.
+- Vier Türen mit beweglichen Türflügeln und drei Truhen mit Deckeln sind benutzbar. Die Bühnenkiste lässt sich nach einer Untersuchung der Falltür verschieben.
+- Sechs angepasste 3D-Modelle mit texturierter Haut, Haaren, Anzügen und Schuhen ersetzen die früheren Grundformen. Die Figuren blinzeln und das Publikum reagiert auf die Nummer.
+- Die Kamera fährt nach Hindernissen weicher zurück. Die Modelle teilen sich Ressourcen und verwenden entfernungsabhängige Detailstufen. Einzelne lange Bilder sind noch messbar.
+- Tests für die erste Mission, drei automatisierte Wege, gesonderte Lastmessung, zwei Filmaufnahmen und eine Bühnenansicht in 4K ergänzt.
+
 ## 26.12.2026 · M0 · Licht und Schatten im Korridor
 
 - Die neue gerichtete Sonne wirft die Schatten der fünf Fensterfassungen und der bewegten Figuren auf den Boden. Glas, Lichtfärbung und Nebel verwenden dieselbe Fensterzeichnung.
