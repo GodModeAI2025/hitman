@@ -16,6 +16,7 @@ func run(t):
 	var r=s.run
 	var n=s.actors[3]
 	var visitor=s.actors[11]
+	t.check(s.actors[12].body.sitting==1. and not visitor.seated,"Publikum sitzt bereits vor Beginn, der Gast am Eingang steht")
 	var start=g.loadout.duplicate()
 	var face=s.actors[0].body
 	t.check(face.expression(4.0).x>0.99 and face.expression(4.1).x<0.4 and face.expression(4.2).x==0,"Kessels Lidschlag schließt und öffnet die Augen")

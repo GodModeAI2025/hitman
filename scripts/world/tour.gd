@@ -406,7 +406,7 @@ func animate(scene,dt):
 		var n=scene.actors[5]
 		var music=audible(scene.seconds)
 		target.body.conducting=a if scene.station=="bow" else 0.
-		n.body.conducting=maxf(a,.36+.17*sin(scene.seconds*TAU/beat.pulse) if music else 0)
+		n.body.conducting=maxf(a,move_toward(n.body.conducting,.60 if music else 0.,dt*2.7))
 		baton.global_position=n.body.global_transform*(n.body.get_bone_global_pose(2)*Vector3(0,-.335,0))
 		baton.rotation.z=.55*n.body.conducting
 		var bar=floori(scene.seconds/beat.pulse)

@@ -252,6 +252,7 @@ func rules(dt):
 	seen = 0
 	for n in actors:
 		if n.down or n.dazed>0:
+			if n.down: n.body.collapse(dt)
 			n.sees = false
 			continue
 		var distance = n.position.distance_to(pos)
@@ -361,8 +362,6 @@ func fall(n):
 	n.sees = false
 	n.body.set_process(false)
 	n.body.outfit.set_instance_shader_parameter("expression",Vector2(1,0))
-	n.body.rotation.z = PI/2
-	n.body.position = Vector3(0.82,0.22,0)
 
 func strike(method):
 	var count = 0
@@ -388,6 +387,8 @@ func strike(method):
 func interact(k):
 	if tour and tour_interact(k): return
 	if k in hall.moving:
+		var leaf=hall.moving[k]
+		player.body.touch(leaf.to_global(Vector3(absf(leaf.position.x)*2.-.18 if k!="cashdoor" else 1.81,1.08,0)))
 		hall.opened[k] = not hall.opened[k]
 		if k=="cashdoor":
 			cash_closed = not hall.opened[k]
@@ -395,6 +396,7 @@ func interact(k):
 		return say("Tür geöffnet." if hall.opened[k] else "Tür geschlossen.")
 	if k in hall.lid and not game.carrying:
 		if hidden: return hide_in(k)
+		player.body.touch(hall.lid[k].to_global(Vector3(0,-.09,-1.01)))
 		if k==run.victim:
 			actors[0].visible = true
 			run.victim = "floor"
@@ -634,6 +636,7 @@ func tour_routine(dt):
 	var goal = V.get_meta("stations").get(station,actors[0].position)
 	var homes = V.get_meta("home")
 	var music = hall.audible(seconds)
+	var pulse=seconds*TAU/hall.beat.pulse
 	var pace=V.get_meta("walk")
 	var patrols=V.get_meta("patrol")
 	for n in actors:
@@ -663,6 +666,7 @@ func tour_routine(dt):
 			n.seated=hall.opera and n.id<60
 			n.body.sitting=float(n.seated)
 			n.body.playing=move_toward(n.body.playing,float(n.seated and music),dt*4.)
+		if hall.opera: n.body.pulse=pulse
 		n.body.bow=move_toward(n.body.bow,float(n.dazed>0 or n.bend_until>seconds),dt*2.5)
 		n.advance(dest,face,speed,dt,hall)
 
@@ -703,6 +707,7 @@ func tour_interact(k):
 			say(V.get_meta("hints")[i],12)
 		elif run.progress[i]==0: say("Dazu fehlt der Ablauf. Am Eingang liegen Anschläge.")
 		elif run.progress[i]==1:
+			player.body.touch(hall.rigs[i].to_global(Vector3.UP*.4))
 			run.step(i,2)
 			alarm.raise_area(area,V.get_meta("price")[i])
 			if i==1 and not game.gloved: magic.residue("Abdruck",player.position,area)

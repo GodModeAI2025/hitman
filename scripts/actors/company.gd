@@ -60,7 +60,7 @@ func setup(index, hall):
 			track.curve.add_point(Vector3(-10.14,0,-12.1))
 			track.curve.add_point(Vector3(-9.24,0,-2.62))
 			track.curve.add_point(Vector3(-1,0,-2.62))
-		var sway = 0.145 if Database.current=="circus" else (0.0 if Database.current=="opera" else 0.055)
+		var sway = .055 if Database.current=="opening" else 0.
 		track.curve.add_point(seat-Vector3(sway,0,0))
 		track.curve.add_point(seat+Vector3(maxf(0.001,sway),0,0))
 		get_parent().add_child(track)
@@ -69,6 +69,11 @@ func setup(index, hall):
 		follower.rotation_mode = PathFollow3D.ROTATION_NONE
 		position = track.curve.get_point_position(0)
 		rotation.y = PI
+		seated = (Database.current=="opening" and id>11) or (Database.current=="opera" and id<60)
+		if seated:
+			body.sitting=1.
+			body.step(0.,0.)
+			turn(Vector3(0,0,-.55) if Database.current=="opera" else V.get_meta("show"),1.)
 
 func turn(to: Vector3, dt):
 	var v = to-position
@@ -80,12 +85,13 @@ func turn(to: Vector3, dt):
 func advance(to: Vector3, face: Vector3, speed: float, dt, hall):
 	if down: return
 	var old = position
+	var heading := rotation.y
 	if dazed>0:
 		dazed = maxf(0,dazed-dt)
 	elif distraction>0:
 		distraction -= dt
 		turn(focus,dt)
-	elif seated and follower:
+	elif follower and (seated or Database.current=="circus"):
 		turn(face,dt)
 	elif follower:
 		follower.progress_ratio = smoothstep(1000,1020,get_parent().seconds) if id==11 and Database.current=="opening" else 0.5+0.5*sin(body.age*0.77)
@@ -103,4 +109,7 @@ func advance(to: Vector3, face: Vector3, speed: float, dt, hall):
 			position = position.move_toward(next,dt*speed)
 			position.y = hall.floor_y(position)
 		else: turn(face,dt)
-	body.step(old.distance_to(position),dt)
+	var change: Vector3 = position-old
+	var travel := Vector2(change.x,change.z).length()
+	var grade := change.y/travel if travel>.002 else 0.
+	body.step(travel,dt,0.,grade,angle_difference(heading,rotation.y)*6.)

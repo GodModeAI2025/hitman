@@ -4,6 +4,7 @@ instance uniform vec2 expression = vec2(0.);
 instance uniform vec4 character = vec4(1.,1.,1.,0.);
 instance uniform vec3 uniform_color = vec3(0.);
 instance uniform float glint = 0.;
+instance uniform vec2 motion = vec2(0.,.42);
 uniform vec3 tint : source_color;
 uniform bool artist;
 uniform bool brushed;
@@ -29,6 +30,21 @@ void vertex() {
 		float fringe = (1.-smoothstep(1.65,1.763,VERTEX.y))*(1.-smoothstep(-.105,-.054,VERTEX.z));
 		VERTEX.y+=.051*fringe;
 		VERTEX.z-=.004*fringe;
+	}
+	// Die Finger beugen sich zur Handfläche, der Daumen bleibt frei.
+	if (UV2.x>.5 && UV2.x<1.5 && VERTEX.y<.81 && abs(VERTEX.x)>.128) {
+		float bend=motion.y*(1.-smoothstep(.65,.766,VERTEX.y));
+		float s=sign(VERTEX.x);
+		VERTEX.x-=s*.057*bend;
+		VERTEX.y+=.084*bend*bend;
+		VERTEX.z*=1.-.4*bend;
+		float a=-s*bend*1.67;
+		NORMAL.xy=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)))*NORMAL.xy;
+	}
+	if (artist && UV2.x<.5 && VERTEX.y<1.03 && VERTEX.z>.09) {
+		float hem=1.-smoothstep(.4,1.03,VERTEX.y);
+		VERTEX.z+=.23*hem*max(0.,motion.x*sign(VERTEX.x));
+		VERTEX.x+=.035*hem*motion.x;
 	}
 	local = VERTEX;
 	outward = NORMAL;

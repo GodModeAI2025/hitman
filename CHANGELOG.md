@@ -1,5 +1,12 @@
 # Änderungen
 
+## 26.12.2026 · M2 · Bewegungen
+
+- Gehen, Laufen und Schleichen haben eigene Schrittlängen, Bodenzeiten und Körperhaltungen. Der Fuß rollt ab, die Arme schwingen gegenläufig und die Frackschöße folgen dem Schritt.
+- Gäste beginnen im Sitzen oder Stehen. Die Zuschauer auf der Wiese verlagern ihr Gewicht am Platz. Hände bewegen sich beim Applaus aufeinander zu. Die Streicher und der Dirigent folgen dem Takt der Oper.
+- Aurel greift bei Türen, Kisten und Hebeln in Richtung des Griffs. Beim Fall beugen sich erst die Knie, bevor der Körper die Seitenlage erreicht.
+- Der Vergleichsfilm zeigt denselben Weg mit zwei Animationsständen. Tests messen den Standfuß auf ebenem Boden und prüfen Gesten und Übergänge.
+
 ## 26.12.2026 · M2 · Die Probe und Das Zelt
 
 - Zwei neue Aufträge mit zusammen acht Gelegenheiten, einer Orchesterprobe, einer bewegten Zeltbahn und zwei bedienbaren Sichtschirmen. Bestehende Erfolge im Varieté bleiben beim Speichern erhalten.

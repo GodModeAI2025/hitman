@@ -39,10 +39,19 @@ func _physics_process(delta):
 	velocity = dir * speed * speed_scale if not hands_busy else Vector3.ZERO
 	velocity.y = -1.0
 	move_and_slide()
-	if not dir.is_zero_approx():
-		body.rotation.y = rotate_toward(body.rotation.y,atan2(-dir.x,-dir.z),delta*9)
+	var travel := get_position_delta().slide(Vector3.UP)
+	var steer := 0.
+	if travel.length_squared()>.000001:
+		var heading := atan2(-travel.x,-travel.z)
+		steer = angle_difference(body.rotation.y,heading)
+		body.rotation.y = rotate_toward(body.rotation.y,heading,delta*9)
+	elif body.grip_age<.32:
+		var offset := body.grip_at-global_position
+		body.rotation.y=rotate_toward(body.rotation.y,atan2(-offset.x,-offset.z),delta*9.)
 	crouch = move_toward(crouch,1.0 if sneak else 0.0,delta*6.0)
-	body.step(get_position_delta().slide(Vector3.UP).length(),delta,crouch)
+	var normal := get_floor_normal() if is_on_floor() else Vector3.UP
+	var grade := normal.dot(body.basis.z)/maxf(.1,normal.y)
+	body.step(travel.length(),delta,crouch,grade,steer)
 	_place_camera()
 
 func _place_camera():

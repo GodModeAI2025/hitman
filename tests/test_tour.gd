@@ -68,6 +68,7 @@ func run(t):
 		var world=s.get_world_3d().navigation_map
 		t.check(NavigationServer3D.map_get_closest_point_owner(world,d.V.get_meta("start"))==s.get_node("Corridor").get_rid(),id+" · eigenes Navigationsnetz nach Szenenwechsel")
 		t.check(s.screen=="main" and s.actors.size()==(60 if id=="opera" else 40),id+" · Besetzung")
+		t.check(s.actors[12].body.sitting==float(id=="opera"),id+" · Besetzung beginnt in ihrer Ruhepose")
 		var v=d.V
 		for suit in 5:
 			g.costume=suit
@@ -138,6 +139,10 @@ func run(t):
 			g.loadout[7]="grosser_vorhang"
 		else:
 			t.check(s.hall.moving.is_empty(),"Zeltwiese ohne Türen")
+			var guest=s.actors[12]
+			var start=guest.position
+			for j in 120: guest.advance(start,Vector3(0,0,3),1.65,1./60.,s.hall)
+			t.check(guest.position==start and guest.body.stride==0.,"Stehende Gäste gleiten nicht über die Wiese")
 			var x=Vector3(-5,0,4)
 			var y=Vector3(-5,0,6)
 			t.check(s.clear(x,y),"Freie Sicht am Wagen")

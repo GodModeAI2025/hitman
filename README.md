@@ -2,7 +2,7 @@
 
 Der Magier Aurel Sand reist durch Kaltbrunn. Im Varieté wendet sich das Publikum zur Bühne, während der Direktor zur Loge geht. Im Opernhaus verschluckt das Tutti jedes Geräusch. Auf der Zeltwiese braucht Aurel ein Stück Stoff, um sich den Blicken der Wachen zu entziehen.
 
-[**Beide neuen Schauplätze im Film**](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/tour.mp4) · [Der Takt in 4K](preview/takt.png) · [Kein Dach in 4K](preview/zelt.png)
+[**Aurels Bewegungen im Vergleich**](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/bewegung.mp4) · [Oper und Zeltwiese](https://raw.githubusercontent.com/GodModeAI2025/hitman/main/preview/tour.mp4) · [Der Takt in 4K](preview/takt.png) · [Kein Dach in 4K](preview/zelt.png)
 
 | [Emil Roth](preview/roth.png) | [Halva Brandt](preview/brandt.png) |
 |---|---|
@@ -39,7 +39,9 @@ Beide Aufträge haben je vier Gelegenheiten, drei Ausgänge und fünf Kostüme. 
 
 ## Entwicklungsstand M2
 
-Die [Figuren](assets/ensemble/QUELLEN.md) verwenden sechs angepasste Modelle. Gesichtsform, Hautton, Bartschatten, Körpermaße, Stoffe und Gesten variieren. Die Nahaufnahmen zeigen den aktuellen Stand. Die Haaransätze sind noch hart, Gesichter wiederholen sich und die Hände treffen Instrumente nur näherungsweise. Derzeit gibt in der Oper ein kurzer Schlag den Takt vor. Der Orchesterton steht aus.
+Im [Bewegungsvergleich](preview/bewegung.mp4) läuft Aurel zweimal mit denselben Eingaben über die Zeltwiese. Links ist der bisherige Stand zu sehen, rechts die überarbeitete Bewegung. Die seitliche Prüfkamera zeigt, wie die Füße abrollen, der Oberkörper beim Laufen nach vorne geht und Aurel beim Schleichen die Knie beugt. Die anderen Figuren verwenden denselben Bewegungsablauf.
+
+Die [Figuren](assets/ensemble/QUELLEN.md) verwenden sechs angepasste Modelle. Gesichtsform, Hautton, Bartschatten, Körpermaße, Stoffe und Gesten variieren. Die Porträts und der Film der beiden Schauplätze stammen aus dem ersten M2-Stand. Die Haaransätze sind noch hart, Gesichter wiederholen sich und die Hände treffen Instrumente nur näherungsweise. Derzeit gibt in der Oper ein kurzer Schlag den Takt vor. Der Orchesterton steht aus.
 
 Die Porträts entstanden mit einer eigenen Prüfkamera im Varieté. Die Szenenbilder zeigen die normale Spielkamera aus einem Entwicklerstart kurz vor dem Einsatz. Die stummen Filme sind Aufnahmen mit festem Zeitschritt in Godot. Für Bildzeiten gibt es eigene Messläufe.
 

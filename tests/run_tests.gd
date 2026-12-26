@@ -15,6 +15,7 @@ func check(ok: bool, label: String):
 		print("OK ", label)
 
 func _run():
+	preload("res://tests/test_motion.gd").new().run(self)
 	await preload("res://tests/test_toolchain.gd").new().run(self)
 	check(await load("res://tests/test_opening.gd").new().run(self)==true,"M1-Testlauf vollständig")
 	check(await load("res://tests/test_tour.gd").new().run(self)==true,"M2-Testlauf vollständig")

@@ -28,7 +28,18 @@ var bow := 0.0
 var flourish := 0.0
 var conducting := 0.0
 var playing := 0.0
-var rest_pose := -1.0
+var legs_at_rest := false
+var cycle := 1.38
+var run := 0.
+var incline := 0.
+var turn := 0.
+var pulse := 0.
+var grip_age := 1.
+var grip_at := Vector3.ZERO
+var grip_hand := 1.
+var grip := 0.
+var palm := Vector3.ZERO
+var collapse_time := 0.
 var last_expression := Vector2(-1,-1)
 var reach := 0.0
 var style_id := 0
@@ -194,13 +205,48 @@ func _model(style: int) -> ArrayMesh:
 	surface = null
 	return model
 
-func step(distance: float, delta: float, crouch := 0.0):
+# Eine Periode umfasst zwei Schritte. Die Standzeit bestimmt die Strecke, die
+# der Fuß unter der Hüfte zurücklegt. So bleibt die Sohle im Raum stehen.
+func step(distance: float, delta: float, crouch := 0.0, slope := 0.0, steering := 0.0):
 	age += delta
+	grip_age = minf(1.,grip_age+delta)
 	previous_phase = phase
-	phase += distance*4.22
-	stride = move_toward(stride,minf(distance/maxf(delta,0.001)*0.77,1.0),delta*7)
+	var speed := minf(4., distance/maxf(delta,.001))
+	var moving := smoothstep(.025,.68,speed)
+	stride = move_toward(stride,moving,delta*(7.5 if moving>stride else 5.2))
 	bend = crouch
+	incline = lerpf(incline,clampf(slope,-.5,.5),1.-exp(-delta*15.))
+	turn = lerpf(turn,clampf(steering,-1.,1.),1.-exp(-delta*12.))
+	if speed>.025:
+		var length_m := clampf(.74+.40*speed-.12*bend, .82, 2.3)
+		cycle = move_toward(cycle,length_m,delta*6.)
+		phase += TAU*distance/cycle
+	elif stride>0.:
+		phase += delta*5.2*stride
+	run = move_toward(run,smoothstep(1.83,3.15,speed),delta*5.5)
 	if not close: _pose(phase,age)
+
+func touch(point: Vector3):
+	grip_age=0.
+	grip_at=point
+	grip_hand=1. if to_local(point).x>=0. else -1.
+
+# Erst geben die Knie nach, dann kippt die Schulter. Kein Sprung aus der Laufpose.
+func collapse(dt: float):
+	if collapse_time>=.78: return
+	collapse_time=minf(.78,collapse_time+dt)
+	var fall := smoothstep(.16,.71,collapse_time)
+	var settle := smoothstep(.65,.78,collapse_time)
+	rotation.z=1.61*fall-.0392*settle
+	position=Vector3(.82*fall,.26*fall-.04*settle,0)
+	bow=smoothstep(.02,.38,collapse_time)*.79
+	flourish=0.
+	conducting=0.
+	clap=0.
+	grip_age=1.
+	sitting=move_toward(sitting,0.,dt*3.)
+	step(0.,dt,smoothstep(0.,.39,collapse_time)*.98)
+	if close: _pose(phase,age)
 
 func _process(_delta):
 	var f := Engine.get_physics_interpolation_fraction()
@@ -213,33 +259,126 @@ func expression(t: float) -> Vector2:
 	var smile := 0.045*sin(t*1.52)+clap*(0.39+0.12*sin(t*3.1))
 	return Vector2(blink,smile)
 
+# Die Hüfte sitzt 43 cm über dem Knie, der Knöchel 38 cm darunter.
+# Das Knie beugt sich in Laufrichtung, der Fuß rollt von der Ferse zur Spitze.
+func _leg(i: int, p: float, side: float, hip: Vector3):
+	var stance := lerpf(.52,.32,run)
+	var front := lerpf(.475,.40,run)
+	var swing := maxf(0.,(p-stance)/(1.-stance))
+	var arc := sin(PI*swing)
+	var z := (minf(p,stance)-front*stance)*cycle
+	if swing>0.:
+		# Gleiche Geschwindigkeit beim Abheben und Aufsetzen.
+		z += cycle*((1.-stance)*swing-smoothstep(0.,1.,swing))
+	z *= stride
+	var roll := .17*(1.-smoothstep(0.,.11,p))-(.56+.18*run)*smoothstep(stance-.125,stance+.065,p)
+	roll += (.73+.18*run)*smoothstep(.19,.85,swing)
+	roll = roll*stride*(1.-.73*bend)
+	var lift := arc*arc*(.10+.226*run-.045*bend)*(1.+.56*cos(PI*swing))*stride
+	var ankle := .017+lift+(.083 if roll>0. else .177)*absf(sin(roll))-.092*(1.-cos(roll))
+	var x := -hip.x-side*.029*stride
+	var down := .81+hip.y-ankle+z*incline
+	var forward := hip.z-z
+	var height := sqrt(down*down+x*x)
+	var d := clampf(sqrt(height*height+forward*forward),.06,.80998)
+	var knee := -acos(clampf((d*d-.43*.43-.38*.38)/(2.*.43*.38),-1.,1.))
+	var thigh := atan2(forward,height)+atan2(-.38*sin(knee),.43+.38*cos(knee))
+	# Beim Hinsetzen die Füße unter den Stuhl ziehen.
+	thigh = lerpf(thigh,1.48,sitting)
+	knee = lerpf(knee,-1.46,sitting)
+	var bank := Quaternion(Vector3.BACK,atan2(x,down)*(1.-sitting))
+	set_bone_pose_rotation(i+4,bank*Quaternion(Vector3.RIGHT,thigh))
+	set_bone_pose_rotation(i+5,Quaternion(Vector3.RIGHT,knee))
+	var level := Quaternion(Vector3.RIGHT,(roll+atan(incline))*(1.-sitting))
+	set_bone_pose_rotation(11 if i==1 else 12,Quaternion(Vector3.RIGHT,-thigh-knee)*bank.inverse()*level)
+
+func _arm(i: int, side: float, swing: float, t: float, ease: float):
+	var rhythm := sin(t*1.17+side*.81)
+	var shoulder := -.135+.042*ease*rhythm-.38*run+.25*bend
+	var elbow := .30+.063*ease*sin(t*.93+side)+1.14*run+.54*bend
+	shoulder += swing*(.335+.32*run-.13*bend)
+	elbow += .15*swing+.09*stride
+	var spread := .102+.018*rhythm+.07*run
+	var yaw := 0.
+	var inward := .06
+	if sitting>0.:
+		shoulder = lerpf(shoulder,.24,sitting)
+		elbow = lerpf(elbow,.99,sitting)
+		inward += .24*sitting
+	if playing>0.:
+		# Die linke Hand hält den Hals, die rechte führt den Bogen.
+		var stroke := sin(.5*pulse+style_id*.019)
+		shoulder += playing*(.51 if side<0. else .27+.09*stroke)
+		elbow += playing*(.18 if side<0. else -.17+.13*stroke)
+		inward += playing*(.22 if side<0. else .36+.43*stroke)
+	if conducting>0.:
+		var beat := pulse + (.55 if side>0. else 0.)
+		shoulder = lerpf(shoulder,1.73+.16*sin(beat),conducting)
+		elbow = lerpf(elbow,.69+.26*sin(beat-.76),conducting)
+		spread += conducting*(.57+.087*cos(beat*.5))
+	if flourish>0.:
+		var lead := 1. if side>0. else .66
+		shoulder = lerpf(shoulder,1.23*lead+.14*sin(t*4.3+side),flourish)
+		elbow = lerpf(elbow,.65*lead+.22*sin(t*4.3+side-.9),flourish)
+		spread += flourish*(.43+.23*cos(t*3.1+side))
+		yaw = -side*flourish*.19
+	if reach>0.:
+		shoulder = lerpf(shoulder,1.06,reach)
+		elbow = lerpf(elbow,.58,reach)
+		inward += .16*reach
+	var upper := Quaternion.from_euler(Vector3(shoulder,yaw,side*spread))
+	var fore := Quaternion.from_euler(Vector3(elbow,side*inward,-side*inward*.42))
+	if clap>0.:
+		var beat := .5+.5*cos(t*(15.7+style_id*.26))
+		var space := .044+.197*beat*beat
+		upper = upper.slerp(Quaternion.from_euler(Vector3(.66,0,side*(-.19+.38*beat))),clap)
+		var wrist := Vector3(side*space,1.40-.044*beat,-.44)
+		var to_palm: Vector3 = wrist-JOINTS[i]-upper*(JOINTS[i+1]-JOINTS[i])
+		fore = fore.slerp(Quaternion(Vector3.DOWN,(upper.inverse()*to_palm).normalized()),clap)
+	if grip>0. and side==grip_hand:
+		var goal: Vector3 = palm-JOINTS[i]
+		goal.z=minf(goal.z,-.12)
+		var dir := goal.normalized()
+		var span := clampf(goal.length(),.14,.66)
+		var pole := Vector3(side*.35,-1.,.1).slide(dir).normalized()
+		var along := (.32*.32+span*span-.35*.35)/(2.*span)
+		var joint := dir*along+pole*sqrt(maxf(0.,.32*.32-along*along))
+		var arm := Quaternion((JOINTS[i+1]-JOINTS[i]).normalized(),joint.normalized())
+		upper=upper.slerp(arm,grip)
+		fore=fore.slerp(Quaternion(Vector3.DOWN,arm.inverse()*(dir*span-joint).normalized()),grip)
+	set_bone_pose_rotation(i,upper)
+	set_bone_pose_rotation(i+1,fore)
+
 func _pose(a: float, t: float):
-	var face := expression(t)
+	var face := Vector2(1,0) if collapse_time>0. else expression(t)
 	if face.distance_squared_to(last_expression)>.000025:
 		outfit.set_instance_shader_parameter("expression",face)
 		last_expression=face
-	var wave := sin(a)*stride
-	var breath := sin(t*2.35)
-	var sway := cos(a)*stride
+	var wave := cos(a-.18)*stride
+	var weight := sin(a-.12)*stride
+	var breath := sin(t*2.19)
 	var ease := (1.-stride)*(1.-sitting)*(1.-clap)
-	var shift := ease*sin(t*.71+style_id)
-	set_bone_pose_position(0,Vector3(0.024*sway+.013*shift,-wave*wave*0.036-bend*0.21-0.395*sitting,0))
-	set_bone_pose_rotation(9,Quaternion.from_euler(Vector3(-bow*0.47-0.02-0.009*breath-0.11*bend,0.114*wave+0.019*sin(t),-0.035*sway-.027*shift)))
-	set_bone_pose_rotation(10,Quaternion.from_euler(Vector3(0.013*breath+0.078*bend+0.014*sin(t*1.97),-0.084*wave+0.08*sin(t*1.14)+0.029*sin(t*.71),0.021*sway)))
-	var still := stride==0. and bend==0.
+	var shift := ease*(sin(t*.72+style_id)+.31*sin(t*1.27))
+	var settle := .5+.5*cos(2.*a)
+	var drop := lerpf(.018+.066*settle,.065+.049*cos(2.*a-1.93),run)
+	var hip := Vector3(.012*shift-(.033-.019*run)*weight,.008-stride*drop*(1.-.78*bend)-.212*bend-.40*sitting,.065*bend-.017*run)
+	set_bone_pose_position(0,hip)
+	grip=smoothstep(0.,.245,grip_age)*(1.-smoothstep(.31,.67,grip_age))
+	var lean := -.037-.012*breath-.04*stride-.19*run-.35*bend-.16*reach-.49*bow-.31*grip
+	var twist := wave*(.11+.084*run)+.018*sin(t)+.18*turn-.17*flourish+grip*grip_hand*.16
+	var roll := .031*weight-.026*shift+.095*turn
+	var chest := Quaternion.from_euler(Vector3(lean,twist,roll))
+	set_bone_pose_rotation(9,chest)
+	if grip>0.:
+		palm=JOINTS[9]+chest.inverse()*(to_local(grip_at)-hip-JOINTS[9])
+	var gaze := .063*sin(t*.91)+.029*sin(t*1.57)+.25*turn
+	set_bone_pose_rotation(10,Quaternion.from_euler(Vector3(-.69*lean-.044-.29*bow+.011*sin(t*1.69),-.71*twist+gaze,-roll*.63)))
+	if close:
+		outfit.set_instance_shader_parameter("motion",Vector2(wave,clampf(.42+.51*run+.35*reach+.36*grip-.37*flourish,0.,1.)))
+	var still := sitting==1. and stride==0.
 	for i in [1,3]:
-		var sign_x := 1 if i==1 else -1
-		var swing: float = wave*sign_x
-		var lift := maxf(0.0,sway*sign_x)
-		var beat = 0.5+0.5*sin(t*(16.0+style_id*0.24))
-		var arm = .069*ease*sin(t*.81+sign_x*style_id)-0.44*swing-0.083+0.02*breath+0.35*sitting+0.28*clap+flourish*(1.26+0.13*sin(t*5+sign_x))+reach*1.25+conducting*(1.85+0.28*sin(t*6+sign_x))+playing*(.44+.11*sin(t*6))
-		var spread = 0.1+0.02*breath+flourish*(0.49+0.37*sin(t*3))+conducting*.63+playing*.08
-		set_bone_pose_rotation(i,Quaternion.from_euler(Vector3(arm,0,-sign_x*spread)))
-		set_bone_pose_rotation(i+1,Quaternion.from_euler(Vector3(0.22+.12*ease*(1.+sign_x*shift)+stride*0.19-0.118*swing+0.7*sitting+0.57*clap+conducting*.39+playing*.49,-sign_x*clap*(0.7+beat*0.39),sign_x*(sitting*0.17+clap*0.39))))
-		if still and rest_pose==sitting: continue
-		var thigh := swing*0.445+0.076*stride+bend*0.72+0.3*lift+1.48*sitting
-		var knee := -0.78*lift-1.44*bend-1.46*sitting
-		set_bone_pose_rotation(i+4,Quaternion(Vector3.RIGHT,thigh))
-		set_bone_pose_rotation(i+5,Quaternion(Vector3.RIGHT,knee))
-		set_bone_pose_rotation(11 if i==1 else 12, Quaternion(Vector3.RIGHT,-thigh-knee-0.26*lift))
-	rest_pose=sitting if still else -1.
+		var side := -1. if i==1 else 1.
+		_arm(i,side,side*wave,t,ease)
+		if not still or not legs_at_rest:
+			_leg(i,fposmod(a/TAU+(.5 if i==3 else 0.),1.),side,hip)
+	legs_at_rest=still
