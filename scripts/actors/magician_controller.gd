@@ -1,0 +1,48 @@
+extends CharacterBody3D
+
+const P = preload("res://data/venues/toolchain_test.tres")
+var body := preload("res://scripts/actors/figure.gd").new()
+var crouch := 0.0
+var yaw := 0.0
+var detection_scale := 1.0
+var camera_rays := 0
+@onready var camera: Camera3D = $Camera3D
+
+func _ready():
+	position = P.get_meta("start")
+	add_child(body)
+	body.setup(0)
+	camera.fov = P.get_meta("camera_fov")
+	_place_camera()
+
+func _unhandled_input(event):
+	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		yaw -= event.relative.x * 0.004
+	if event.is_action_pressed("ui_cancel"):
+		get_tree().quit()
+
+func _physics_process(delta):
+	var axis := Input.get_vector("move_left","move_right","move_forward","move_back")
+	var dir := Vector3(axis.x,0,axis.y).rotated(Vector3.UP,yaw)
+	var sneak := Input.is_action_pressed("crouch")
+	var walk := Input.is_action_pressed("walk_slow")
+	var speed: float = P.get_meta("sneak_speed" if sneak else ("walk_speed" if walk else "run_speed"))
+	detection_scale = P.get_meta("sneak_factor") if sneak else (P.get_meta("run_factor") if not walk and dir.length_squared()>0 else 1.0)
+	velocity = dir * speed
+	velocity.y = -1.0
+	move_and_slide()
+	if not dir.is_zero_approx():
+		body.rotation.y = rotate_toward(body.rotation.y,atan2(-dir.x,-dir.z),delta*9)
+	crouch = move_toward(crouch,1.0 if sneak else 0.0,delta*6.0)
+	body.step(get_position_delta().length(),delta,crouch)
+	_place_camera()
+
+func _place_camera():
+	var offset: Vector3 = P.get_meta("camera_offset")
+	var pivot: Vector3 = global_position + Vector3.UP*(P.get_meta("eye_height")-0.21*crouch)
+	var desired := global_position + offset.rotated(Vector3.UP,yaw) - Vector3.UP*0.21*crouch
+	var query := PhysicsRayQueryParameters3D.create(pivot,desired,1|64)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	camera_rays += 1
+	camera.global_position = desired if hit.is_empty() else hit.position + hit.normal*0.15
+	camera.rotation = Vector3(deg_to_rad(P.get_meta("camera_pitch")),yaw,0)
