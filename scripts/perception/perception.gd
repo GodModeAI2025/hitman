@@ -2,6 +2,9 @@ extends Node
 const C = preload("res://data/missions/opening.tres")
 const P = preload("res://data/venues/toolchain_test.tres")
 
+var horizontal=cos(deg_to_rad(P.get_meta("horizontal_fov")/2))
+var vertical=tan(deg_to_rad(P.get_meta("vertical_fov")/2))
+
 func is_trick(plausibility, belief):
 	return plausibility*(1.0-belief)>0.5
 
@@ -10,7 +13,9 @@ func radius(m, walls, doors=0, rain=false):
 	return 0 if walls>2 else m*pow(damp[0],walls)*pow(damp[1],doors)*(damp[2] if rain else 1)
 
 func cone(local: Vector3, reach):
-	return local.length_squared()<=reach*reach and -local.z>=Vector2(local.x,local.z).length()*cos(deg_to_rad(P.get_meta("horizontal_fov")/2)) and absf(local.y)<=Vector2(local.x,local.z).length()*tan(deg_to_rad(P.get_meta("vertical_fov")/2))
+	if local.z>0 or local.length_squared()>reach*reach: return false
+	var flat=Vector2(local.x,local.z).length()
+	return -local.z>=flat*horizontal and absf(local.y)<=flat*vertical
 
 func remember(n, kind, confidence, time, subject=-1):
 	for r in n.memories:
@@ -54,18 +59,21 @@ func build(n,dt,rate):
 		if n.idle>wait: add(n,-5*minf(n.idle-wait,dt))
 
 func inspect(n,area,permitted,booked,player,dt,t):
-	if n.follower: return
+	if n.follower or (not n.sees and n.suspicion==0): return
 	var rate = 0
 	if n.sees:
 		var r = C.get_meta("suspicion")
 		var outfit = GameState.costume
-		if not permitted: rate += r[0]
-		if area!=0 and not booked:
+		var level=Database.V.get_meta("levels")[outfit]
+		var needed=Database.V.get_meta("access")[area]
+		if not permitted: rate += r[1] if level>=needed else r[0]
+		if GameState.stained: rate+=r[4]
+		if (needed>1 or Alarm.locked==area) and not booked:
 			if player.crouch>0.5: rate += r[2]
 			elif player.detection_scale>1: rate += r[6]
 		if GameState.carrying: rate += r[3]
 		if GameState.lit: rate += r[5]
-		var knows = (outfit==1 and n.id==5) or (outfit==2 and n.duty==2) or (outfit==4 and n.id==1)
+		var knows = (outfit==1 and n.id==5) or (outfit==2 and n.duty==2) or (level==4 and n.id in [0,1])
 		if knows and n.position.distance_to(player.position)<4 and t>=n.examine:
 			n.examine = t+C.get_meta("timers").inspect
 			remember(n,"disguise",0.7,t,outfit)

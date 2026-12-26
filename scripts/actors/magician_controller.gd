@@ -13,6 +13,7 @@ var shoulder := 0.0
 var boom := 3.2
 var viewpoint := Vector3.ZERO
 var pitch_adjust := 0.0
+var angle_adjust := 0.
 var orbit := 0.0
 @onready var camera: Camera3D = $Camera3D
 
@@ -36,7 +37,12 @@ func _physics_process(delta):
 	var walk := Input.is_action_pressed("walk_slow")
 	var speed: float = P.get_meta("sneak_speed" if sneak else ("walk_speed" if walk else "run_speed"))
 	detection_scale = P.get_meta("sneak_factor") if sneak else (P.get_meta("run_factor") if not walk and dir.length_squared()>0 else 1.0)
-	velocity = dir * speed * speed_scale if not hands_busy else Vector3.ZERO
+	var desired := dir * speed * speed_scale if not hands_busy else Vector3.ZERO
+	if mission and not hands_busy:
+		var grounded=velocity.slide(Vector3.UP)
+		var rate=19. if desired.length_squared()>grounded.length_squared() else 32.
+		velocity=grounded.move_toward(desired,delta*rate)
+	else: velocity=desired
 	velocity.y = -1.0
 	move_and_slide()
 	var travel := get_position_delta().slide(Vector3.UP)
@@ -57,7 +63,7 @@ func _physics_process(delta):
 func _place_camera():
 	var offset: Vector3 = P.get_meta("camera_offset")
 	if mission:
-		orbit = lerp_angle(orbit,yaw,0.45) if absf(angle_difference(orbit,yaw))<0.7 else yaw
+		orbit = lerp_angle(orbit,yaw,0.34)
 		offset += viewpoint
 		shoulder = lerpf(shoulder,Input.get_axis("peek_left","peek_right"),0.18)
 		offset.x += shoulder*0.8
@@ -74,4 +80,4 @@ func _place_camera():
 		resolved = pivot.move_toward(resolved,boom)
 		body.outfit.visible = boom>0.72 and viewpoint.y> -0.78
 	camera.global_position = resolved
-	camera.rotation = Vector3(deg_to_rad(P.get_meta("camera_pitch")+pitch_adjust),orbit if mission else yaw,0)
+	camera.rotation = Vector3(deg_to_rad(P.get_meta("camera_pitch")+pitch_adjust),orbit+angle_adjust if mission else yaw,0)

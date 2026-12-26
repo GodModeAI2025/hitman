@@ -2,7 +2,8 @@ extends Node
 
 const M = preload("res://data/missions/opening.tres")
 const TOUR = preload("res://data/missions/tour.tres")
-var venues = {"opening":preload("res://data/venues/variete.tres"),"opera":preload("res://data/venues/opera.tres"),"circus":preload("res://data/venues/circus.tres")}
+var venues = {"opening":preload("res://data/venues/variete.tres"),"opera":preload("res://data/venues/opera.tres"),"circus":preload("res://data/venues/circus.tres"),
+	"salon":preload("res://data/venues/salon.tres"),"train":preload("res://data/venues/train.tres")}
 var missions = {"opening":M}
 var current := "opening"
 var V: Resource = venues.opening
@@ -20,7 +21,8 @@ func _ready():
 	for k in ["arts","spells","props","traces","score","timers","choices","catalogue"]:
 		assert(M.has_meta(k),"Fehlende Missionsdaten "+k)
 	spells.merge(TOUR.get_meta("spells"))
-	for id in ["opera","circus"]:
+	for id in venues:
+		if id=="opening": continue
 		var data = venues[id]
 		for k in TOUR.get_meta_list():
 			if not data.has_meta(k): data.set_meta(k,TOUR.get_meta(k))
@@ -34,6 +36,9 @@ func _ready():
 func activate(id):
 	current = id
 	V = venues[id]
+	disguises.clear()
+	npcs.clear()
+	opportunities.clear()
 	for i in V.get_meta("disguises").size(): disguises[i] = V.get_meta("disguises")[i]
 	for i in V.get_meta("home").size(): npcs[i] = V.get_meta("home")[i]
 	for i in V.get_meta("opportunities").size(): opportunities[i] = V.get_meta("opportunities")[i]

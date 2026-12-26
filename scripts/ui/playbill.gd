@@ -11,6 +11,7 @@ var hotspots = []
 var highlight := -1
 var timer := 0.0
 var s
+var page := ""
 
 func _ready():
 	serif.font_names = PackedStringArray(["Bodoni 72","Baskerville","Georgia","Times New Roman"])
@@ -45,7 +46,8 @@ func plan(x,y):
 		draw_rect(r,GOLD,false,1.5)
 		text_at(r.position.x+14,r.get_center().y+7,a[4]+"  "+str(a[5]),19,PAPER)
 	if s.tour:
-		text_at(x+202,y+492,"Haupteingang",19,PALE)
+		text_at(x+188,y+492,"Einstieg" if s.db.current=="train" else "Haupteingang",19,PALE)
+		text_at(x+22,y+535,"1   Gast      2   Personal      3   Wache      4   Vertrauter",18,PALE)
 		return
 	rule(x+150,y+110,245)
 	text_at(x+164,y+91,"Fundus",18,GOLD)
@@ -64,6 +66,9 @@ func cycle(i):
 func choose(key):
 	highlight = -1
 	if key is int: cycle(key)
+	elif key.begins_with("page_"):
+		page=key.trim_prefix("page_")
+		s.menu("dossier")
 	elif key in s.db.venues:
 		if not s.dev and not s.game.unlocked(key): return
 		if key==s.db.current: s.menu("prep")
@@ -118,29 +123,55 @@ func _draw():
 		text_at(127,272,"K A L T B R U N N      /      1 9 7 8",22,GOLD)
 		text_at(115,426,"Kunststück",132,PAPER,true)
 		text_at(132,493,"A K T   I     /     D I E   A U F T R I T T E",20,GOLD)
-		var j=0
-		for id in s.db.venues:
-			var title = ["I      Der Eröffnungstrick","II     Die Probe","III    Das Zelt"][j]
-			var y = 543+j*84
-			if s.dev or s.game.unlocked(id):
-				button(130,y,437,title,id,id==s.db.current)
-				if s.game.completed.has(id): text_at(597,y+38,s.game.completed[id].rank,21,GOLD)
-			else: text_at(149,y+36,title+"    /    gesperrt",21,PALE)
-			j+=1
-		button(130,835,315,"Spiel beenden","quit")
-		if not s.dev and not s.game.unlocked("circus"): text_at(131,948,"Der nächste Auftrag öffnet sich nach dem Abschluss.",19,PALE)
+		var next=s.game.next_chapter()
+		var title="Geschichte beginnen" if next=="opening" else ("Ende von Akt I" if next=="end" else "Geschichte fortsetzen")
+		button(130,551,437,title,"prologue" if next=="opening" else next,true)
+		button(130,629,437,"Aufträge und Briefe","chapters")
+		button(130,707,315,"Spiel beenden","quit")
+		if s.dev: text_at(132,844,"Probe ohne Speichern    /    Alle Aufträge offen",19,PALE)
+		elif next!="end": text_at(132,844,"Nächster Auftritt    /    "+s.db.missions[next].resource_name,21,PALE)
 		return
 	draw_rect(Rect2(0,0,1920,1080),Color(0.02,0.012,0.03,0.61))
 	var wide = s.screen in ["prep","case","map","pause"]
 	draw_rect(Rect2(96,66,1728 if wide else 1056,950),DARK)
 	rule(152,153,1612 if wide else 936)
 	text_at(152,127,"K U N S T S T Ü C K       /       I       •       "+s.V.get_meta("venue",s.V.resource_name).to_upper(),18,GOLD)
-	var heading = {"prep":s.mission.resource_name,"pause":"Pause","map":"Grundriss","case":"Kofferfach","score":"Die Abrechnung","story":"Nach der Vorstellung","letter":"Ein Brief von Reim","fail":"Auftrag gescheitert"}
+	var heading = {"chapters":"Die Auftritte","dossier":"Briefe und Fundstücke","prologue":"Der geliehene Name","end":"Der Käufer","prep":s.mission.resource_name,"pause":"Pause","map":"Grundriss","case":"Kofferfach","score":"Die Abrechnung","story":"Nach der Vorstellung","letter":"Ein Brief von Reim","fail":"Auftrag gescheitert"}
 	text_at(148,247,heading[s.screen],64,PAPER,true)
 	match s.screen:
+		"prologue":
+			text_at(157,327,"A U R E L   S A N D      /      A U S   D E M   K O F F E R",18,GOLD)
+			paragraph(157,394,849,"Mit neunzehn schrieb ich meinen Namen ins Buch der Zwölf Künste. Seitdem kann ich eine Münze aus einer geschlossenen Faust nehmen. Mit jedem Kunststück fehlt mir ein Stück von dem, was ich damals aufgeschrieben habe.\n\nDie Zunft hat mich verstoßen. Oskar und ich mussten unser Plakat abhängen. Er vermittelt jetzt Auftritte, bei denen am Ende einer fehlt.\n\nHeute hat Oskar meinen alten Frack zurückgebracht. In der Brusttasche lag ein Zettel. »Fünf Abende, Aurel. Dann haben Sie Ihren Namen wieder.«",25)
+			button(154,875,420,"Den Zettel umdrehen","opening",true)
+			button(594,875,305,"Zurück","main")
+		"chapters":
+			var row=0
+			for id in s.db.venues:
+				var y=318+row*99
+				var title="%02d     %s"%[row+1,s.db.missions[id].resource_name]
+				if s.dev or s.game.unlocked(id): button(154,y,406,title,id,id==s.game.next_chapter())
+				else: text_at(175,y+38,title+"    /    gesperrt",21,PALE)
+				if s.game.completed.has(id):
+					button(582,y,235,"Brief lesen","page_"+id)
+					text_at(840,y+37,s.game.completed[id].rank,19,GOLD)
+				row+=1
+			button(154,875,405,"Zurück","main")
+		"dossier":
+			var chapter=s.db.missions[page]
+			text_at(157,326,chapter.resource_name,29,GOLD,true)
+			paragraph(157,368,852,chapter.get_meta("letter"),22)
+			rule(155,678,831)
+			paragraph(157,724,852,chapter.get_meta("ledger") if s.game.completed[page].get("found",false) else "Das Blatt der Zunft fehlt.",21)
+			button(154,875,420,"Zurück","chapters",true)
+		"end":
+			text_at(157,329,"M A R E N Z      /      0 6 : 1 4",18,GOLD)
+			var clue="Die Buchstaben auf dem Durchschlag ergeben meinen Namen. Auf der Rückseite steht der Preis." if s.game.found or s.game.completed.get("train",{}).get("found",false) else "Am Bahnsteig hängt eine Liste der Gepäckstücke. Neben fünf Koffern steht mein Name."
+			paragraph(156,405,854,clue+"\n\nDer Gepäckträger nimmt mir den Frack ab. »Der Herr hat alles bezahlt«, sagt er. »Auch die fünf Auftritte.«\n\nIch frage, wie der Herr heißt. Er deutet auf ein Auto, das gerade um die Ecke biegt.\n\nFünf Abende lang habe ich für einen Fremden gearbeitet. Und morgen soll ich ihm im Kurhaus die Hand geben.",26)
+			button(154,875,420,"Ende von Akt I","restart",true)
 		"prep","case":
 			if s.screen=="prep":
 				paragraph(154,298,846,s.mission.get_meta("brief"),20)
+				if s.tour: text_at(154,487,"Oskar Reim    /    "+s.story[0],18,PALE)
 			else:
 				paragraph(154,321,820,"Am Koffer können Sie Ihre Requisiten wechseln. Die große Nummer lässt sich nur einmal spielen.")
 			button(154,870,380,"Auftrag beginnen" if s.screen=="prep" else "Koffer schließen","go",true)
@@ -183,15 +214,21 @@ func _draw():
 			for i in 4:
 				var task = s.mission.get_meta("challenges")[i]
 				text_at(156,337+i*60,("✓     " if task in s.run.tasks() else "–     ")+task,23,GOLD if task in s.run.tasks() else PALE)
-			text_at(156,593,"Freigeschaltet    /    Auftrag wiederholen",22)
+			text_at(156,593,"Aurels Notizen    /    "+s.story[0],22)
 			paragraph(156,673,860,s.mission.get_meta("ledger") if s.game.found else "Sie haben das Fundstück nicht gefunden.")
 			button(154,875,420,"Brief öffnen","letter",true)
 		"letter":
 			paragraph(156,354,858,s.mission.get_meta("letter"),29)
-			button(154,875,420,"Zum Hauptmenü","restart",true)
+			var ids=s.db.venues.keys()
+			var next=ids.find(s.db.current)+1
+			if next==ids.size(): button(154,875,460,"Am Bahnsteig","end",true)
+			elif s.dev or s.game.unlocked(ids[next]): button(154,875,460,"Weiter    /    "+s.db.missions[ids[next]].resource_name,ids[next],true)
+			button(640,875,330,"Zum Hauptmenü","restart")
 
 func prompt(k):
 	if s.hidden: return "E     Aussteigen"
+	if s.tour and k==("rig1" if s.db.current=="salon" else "rig3") and s.run.progress[int(k[-1])]>=2:
+		return "E     Frack anlegen" if s.game.costume==s.db.disguises.size()-1 else "E     Als "+s.db.disguises[s.db.disguises.size()-1]+" verkleiden"
 	if k in ["suit","staff"] and s.game.costume==(1 if k=="staff" else 3): return "E     Frack wieder anlegen"
 	if k in s.hall.moving:
 		return "E     Tür "+("schließen" if s.hall.opened[k] else "öffnen")
@@ -200,7 +237,7 @@ func prompt(k):
 	if k in s.hall.lid:
 		if s.hall.opened[k]: return "E     Deckel schließen        F     Verstecken"
 		return "E     Kiste öffnen"+("        F     Unter die Falltür schieben" if k=="crate" and s.run.progress[3]==1 else "")
-	if k=="body": return "E     Tragen        F     Jackett nehmen"
+	if k=="body": return "E     Tragen" if s.finale else "E     Tragen        F     Jackett nehmen"
 	return "E     "+s.V.get_meta("labels").get(k,{"guard":"Uniform nehmen","subdue":"Wache überwältigen","finish":s.target_name+" töten"}.get(k,""))
 
 func hud():
@@ -213,18 +250,32 @@ func hud():
 	text_at(64,112,s.db.disguises[s.game.costume]+"    /    Atem "+str(int(s.magic.breath))+"    /    Blick "+str(s.game.charges),19,PALE)
 	draw_rect(Rect2(42,132,4.97*s.magic.breath,3),GOLD)
 	var task = s.target_name+" finden" if not s.run.victim else "Ort verlassen"
+	if s.db.current=="opening" and not s.run.victim and not s.target_seen: task="Den Gast links im Saal anhören"
 	if s.tour and not s.run.victim and s.hall.opera:
 		task += "   /   "+("Orchester spielt" if s.hall.audible(s.seconds) else "Pause")
-	if s.tour and not s.run.victim and absf(s.seconds-s.moment_time)<3: task = "Zum Einsatz" if s.hall.opera else "Zwischen die Wagen"
+	if s.finale and not s.run.victim: task="Am Fenster    /    12:00" if s.hall.train else "Zur Séance    /    12:00"
+	if s.tour and not s.finale and not s.run.victim and absf(s.seconds-s.moment_time)<3: task = "Zum Einsatz" if s.hall.opera else "Zwischen die Wagen"
 	if s.season and not s.run.victim: task = "Ihr Auftritt    /    bis 22:00"
+	if not s.run.victim:
+		if s.finale and s.seconds>s.moment_time: task=s.target_name+" ausschalten"
+		for i in s.run.progress.size():
+			if s.run.progress[i] in [1,2,3]:
+				task=s.db.opportunities[i]+"   /   "+["","vorbereiten","bereit","jetzt"][s.run.progress[i]]
+				if s.tour and s.run.progress[i]==2: task=s.db.opportunities[i]+"   /   %02d:00"%int(s.V.get_meta("deadlines")[i]/60)
+				break
 	if s.alarm.remaining>0: task = "Untersuchung    "+str(ceili(s.alarm.remaining))+" s"
 	if not s.game.allowed(s.area,s.booked): task += "    /    Kein Zutritt"
 	draw_rect(Rect2(1388,36,490,62),Color("0c0b11dc"))
 	text_at(1410,76,task,22,GOLD)
+	if s.waiting: text_at(64,212,"Warten    ×12",21,GOLD)
+	if s.db.current=="train":
+		var left=maxi(0,ceili(s.V.get_meta("arrival")-s.seconds))
+		text_at(1410,131,"Marenz in   %02d:%02d"%[left/60,left%60],21,PAPER)
 	var hint = s.message if s.seconds<s.message_until else ""
+	if s.ask and (s.tour or s.ask!=s.actors[11]): hint="Was machen Sie hier?     1   Ich bin auf dem Spielplan.     2   Das geht Sie nichts an."
 	if hint:
 		draw_rect(Rect2(220,851,1480,58),DARK)
-		draw_string(font,Vector2(249,888),hint,HORIZONTAL_ALIGNMENT_CENTER,1420,21,PAPER)
+		draw_string(font,Vector2(249,888),hint,HORIZONTAL_ALIGNMENT_CENTER,1420,mini(21,floori(21.*1415./maxf(1.,font.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x))),PAPER)
 	if s.current or s.left>0:
 		var h = prompt(s.current) if s.left<=0 else "Noch %.1f s" % s.left
 		draw_rect(Rect2(527,925,866,56),DARK)
@@ -236,7 +287,7 @@ func hud():
 		var label = s.db.spells.get(item,s.db.props.get(item))[0]
 		text_at(x,1030,("G" if i==7 else str(i+1))+"   "+label,19,GOLD if i==s.peek+4 else PAPER)
 		x += 198
-	text_at(1720,1030,"Esc   Hilfe",19,PALE)
+	text_at(1672,1030,"T   Warten    Esc   Hilfe",17,PALE)
 	if s.game.look>0:
 		text_at(64,175,"Stufe "+str(s.V.get_meta("access")[s.area])+"    /    %.1f s" % s.game.look,23,GOLD)
 		var cam = s.player.camera
@@ -246,6 +297,12 @@ func hud():
 			var at = cam.unproject_position(p)
 			var col = [Color.GRAY,Color.GOLD,Color.ORANGE,Color.RED][s.sense.state(n.suspicion)]
 			draw_circle(at,7,col)
+			if n.id<11 and p.distance_squared_to(s.player.position)<81.:
+				var work=s.target_name if n.id==0 else ("Personenschutz" if n.id==1 else ("Wachposten" if n.guard else s.story[3+int((n.id-5)/2)]))
+				if n.id==s.alarm.investigator and s.alarm.remaining>0: work="Befragung"
+				elif n.guard and s.alarm.search: work="Fahndung"
+				if n.id==7 and s.db.current=="salon" and not n.seated: work="Zeuge"
+				draw_string(font,at+Vector2(12,5),work,HORIZONTAL_ALIGNMENT_LEFT,-1,17,PAPER)
 			for angle in [-50,0,50]:
 				var end = p-n.basis.z.rotated(Vector3.UP,deg_to_rad(angle))*1.5
 				if not cam.is_position_behind(end): draw_line(at,cam.unproject_position(end),col,2)

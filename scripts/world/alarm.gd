@@ -11,8 +11,20 @@ var sector := 0
 var outcome := ""
 var cases := 0
 var search := false
+var witnesses := []
+var investigator := 3
+var locked := -1
+var next_witness := 0
+var statements := []
+var stop := Vector3.ZERO
+
+func destination():
+	return stop
 
 func reset():
+	locked=-1
+	witnesses.clear()
+	statements.clear()
 	noise.resize(Database.V.get_meta("rooms").size())
 	noise.fill(0.0)
 	level = 0
@@ -42,6 +54,11 @@ func investigate(p, area):
 	if remaining>0: return
 	sector = area
 	scene = p
+	stop = p
+	witnesses.clear()
+	statements.clear()
+	next_witness=0
+	investigator=3
 	remaining = C.get_meta("investigation")[0]
 	cases += 1
 	outcome = ""
@@ -52,12 +69,30 @@ func tick(dt, actors):
 	if remaining>0:
 		remaining = maxf(0,remaining-dt)
 		raise_area(sector,dt)
-		if remaining==0: interview(actors)
+		if witnesses.is_empty():
+			for id in [3,4,2,1]:
+				if not actors[id].down:
+					investigator=id
+					break
+			for npc in actors:
+				if not npc.down and npc.position.distance_to(scene)<=C.get_meta("investigation")[1]: witnesses.append(npc)
+			witnesses.sort_custom(func(a,b): return a.position.distance_squared_to(scene)<b.position.distance_squared_to(scene))
+		var limit=ceili(witnesses.size()*clampf(1.-remaining/68.,0.,1.))
+		while next_witness<limit:
+			var witness=witnesses[next_witness]
+			next_witness+=1
+			if witness.down: continue
+			stop=witness.position
+			statements.append(witness.memories.duplicate(true))
+		if remaining==0:
+			interview(actors)
+			witnesses.clear()
 	else:
 		quiet += dt
 		if quiet>=C.get_meta("bounds")[2]:
 			quiet = 0
 			search = false
+			locked=-1
 			change(maxi(level-1,0))
 	for area in noise.size():
 		if remaining<=0 or area!=sector: noise[area] = maxf(noise[area]-dt*2,0)
@@ -68,10 +103,9 @@ func interview(actors):
 	var vague := 0
 	var identity := false
 	var local := false
-	for npc in actors:
-		if npc.down or npc.position.distance_to(scene)>settings[1]: continue
+	for memories in statements:
 		var hint = false
-		for record in npc.memories:
+		for record in memories:
 			evidence.append(record)
 			if record.confidence>=settings[2]:
 				if record.kind in ["face","spell","disguise"]: identity = true
@@ -84,6 +118,8 @@ func interview(actors):
 	search = identity or vague>=3
 	outcome = "Person" if search else ("Bereich" if local else "Nichts")
 	if search: change(maxi(level,1))
-	elif local: change(2)
+	elif local:
+		locked=sector
+		change(2)
 	print("UNTERSUCHUNG Ende ",outcome," · Aussagen ",evidence.size())
 	EventBus.investigation_ended.emit(outcome)

@@ -9,7 +9,7 @@ const JOINTS = [Vector3.ZERO,Vector3(-0.219,1.44,0),Vector3(-0.235,1.12,0),
 	Vector3(-0.098,0.46,0),Vector3(0.098,0.89,0),Vector3(0.098,0.46,0),
 	Vector3(0,1.0,0),Vector3(0,1.53,0),Vector3(-0.098,0.08,0),Vector3(0.098,0.08,0)]
 const COATS = ["281a32","ca9052","354a4c","91414e","283955","502f28","24352d",
-	"614433","493770","613543","20484a","446673","512239","392831","334437","3b2837","cec0a3","da963d"]
+	"614433","493770","613543","20484a","446673","512239","392831","334437","3b2837","cec0a3","da963d","743373","9d9a95","281a32"]
 const GOLD = Color("d3974c")
 const LINEN = Color("ebd8b8")
 const INK = Color("15101e")
@@ -22,6 +22,9 @@ var age := 0.0
 var previous_phase := 0.0
 var bend := 0.0
 var close := false
+var table := 0.
+var glance := 0.
+var sway := 0.
 var sitting := 0.0
 var clap := 0.0
 var bow := 0.0
@@ -72,6 +75,7 @@ func model_for(style:int):
 func individual(id:int,venue:String):
 	var variety = Vector4(1.+0.036*sin(id*2.3),1.+.037*cos(id*1.7),.94+.14*sin(id*7.1),0)
 	if style_id in [1,2,4,5,7,8,10,13,14]: variety.w = .32+.31*cos(id*1.7)
+	if venue=="salon": scale.y=1.
 	if id==0:
 		if venue=="opera": variety = Vector4(.91,.97,.96,.08)
 		if venue=="circus": variety = Vector4(1.12,1.05,1.29,.49)
@@ -141,7 +145,7 @@ func _model(style: int) -> ArrayMesh:
 	surface = SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var cloth := Color(COATS[style])
-	var role = [0,1,5,3,0,2,4,0,1,3,5,2,4,1,5,3,5,2][style]
+	var role = [0,1,5,3,0,2,4,0,1,3,5,2,4,1,5,3,5,2,3,1,0][style]
 	var model = load("res://assets/ensemble/role%d.res"%role).duplicate()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/actors/cloth.gdshader")
@@ -155,9 +159,9 @@ func _model(style: int) -> ArrayMesh:
 	mat.set_shader_parameter("face_map",load("res://assets/ensemble/map1_%d.res"%role))
 	mat.set_shader_parameter("hair_map",load("res://assets/ensemble/map3_%d.res"%role))
 	mat.set_shader_parameter("iris_map",preload("res://assets/ensemble/map2_0.res"))
-	mat.set_shader_parameter("artist",style==0)
+	mat.set_shader_parameter("artist",style in [0,20])
 	model.surface_set_material(0,mat)
-	if style not in [0,1,2,4,16,17]:
+	if style not in [0,1,2,4,16,17,20]:
 		surface = null
 		return model
 	if style==16:
@@ -194,6 +198,7 @@ func _model(style: int) -> ArrayMesh:
 		_profile(10,Color("88213d"),0,0,[[1.74,0.124,0.138],[1.747,0.125,0.139],[1.784,0.122,0.136],[1.796,0.124,0.138]])
 		for y in [1.745,1.79]:
 			_profile(10,GOLD,0,0,[[y,0.126,0.14],[y+0.002,0.126,0.14]],2)
+	if style in [0,20]:
 		_profile(9,Color("502038"),0,0,[[1.429,0.234,0.144],[1.454,0.244,0.133],[1.489,0.198,0.118],[1.506,0.151,0.107],[1.53,0.111,0.101],[1.564,0.107,0.095],[1.565,0.071,0.074]])
 		_profile(9,GOLD,0,0,[[1.56,0.109,0.098],[1.564,0.109,0.098]],2)
 		_profile(9,Color("722d48"),0,0,[[1.031,0.19,0.141],[1.085,0.174,0.134]])
@@ -335,8 +340,11 @@ func _arm(i: int, side: float, swing: float, t: float, ease: float):
 		var wrist := Vector3(side*space,1.40-.044*beat,-.44)
 		var to_palm: Vector3 = wrist-JOINTS[i]-upper*(JOINTS[i+1]-JOINTS[i])
 		fore = fore.slerp(Quaternion(Vector3.DOWN,(upper.inverse()*to_palm).normalized()),clap)
-	if grip>0. and side==grip_hand:
-		var goal: Vector3 = palm-JOINTS[i]
+	var grasp := grip if side==grip_hand else 0.
+	if grasp>0. or table>0.:
+		var hand := Vector3(side*(.18+.061*sin(style_id*2.+side)),1.356,-.54+.044*cos(style_id*1.77+side))
+		var goal: Vector3 = hand.lerp(palm,grasp)-JOINTS[i] if table>0. else palm-JOINTS[i]
+		var contact := maxf(grasp,table)
 		goal.z=minf(goal.z,-.12)
 		var dir := goal.normalized()
 		var span := clampf(goal.length(),.14,.66)
@@ -344,8 +352,8 @@ func _arm(i: int, side: float, swing: float, t: float, ease: float):
 		var along := (.32*.32+span*span-.35*.35)/(2.*span)
 		var joint := dir*along+pole*sqrt(maxf(0.,.32*.32-along*along))
 		var arm := Quaternion((JOINTS[i+1]-JOINTS[i]).normalized(),joint.normalized())
-		upper=upper.slerp(arm,grip)
-		fore=fore.slerp(Quaternion(Vector3.DOWN,arm.inverse()*(dir*span-joint).normalized()),grip)
+		upper=upper.slerp(arm,contact)
+		fore=fore.slerp(Quaternion(Vector3.DOWN,arm.inverse()*(dir*span-joint).normalized()),contact)
 	set_bone_pose_rotation(i,upper)
 	set_bone_pose_rotation(i+1,fore)
 
@@ -364,15 +372,15 @@ func _pose(a: float, t: float):
 	var hip := Vector3(.012*shift-(.033-.019*run)*weight,.008-stride*drop*(1.-.78*bend)-.212*bend-.40*sitting,.065*bend-.017*run)
 	set_bone_pose_position(0,hip)
 	grip=smoothstep(0.,.245,grip_age)*(1.-smoothstep(.31,.67,grip_age))
-	var lean := -.037-.012*breath-.04*stride-.19*run-.35*bend-.16*reach-.49*bow-.31*grip
+	var lean := -.037-.012*breath-.04*stride-.19*run-.35*bend-.16*reach-.49*bow-.31*grip-.13*table-.84*sitting*(1.-sitting)
 	var twist := wave*(.11+.084*run)+.018*sin(t)+.18*turn-.17*flourish+grip*grip_hand*.16
-	var roll := .031*weight-.026*shift+.095*turn
+	var roll := .031*weight-.026*shift+.095*turn+sway
 	var chest := Quaternion.from_euler(Vector3(lean,twist,roll))
 	set_bone_pose_rotation(9,chest)
 	if grip>0.:
 		palm=JOINTS[9]+chest.inverse()*(to_local(grip_at)-hip-JOINTS[9])
-	var gaze := .063*sin(t*.91)+.029*sin(t*1.57)+.25*turn
-	set_bone_pose_rotation(10,Quaternion.from_euler(Vector3(-.69*lean-.044-.29*bow+.011*sin(t*1.69),-.71*twist+gaze,-roll*.63)))
+	var gaze := .063*sin(t*.91)+.029*sin(t*1.57)+.24*turn+glance
+	set_bone_pose_rotation(10,Quaternion.from_euler(Vector3(-.69*lean-.044-.29*bow+.61*table+.011*sin(t*1.69),-.71*twist+gaze,-roll*.63)))
 	if close:
 		outfit.set_instance_shader_parameter("motion",Vector2(wave,clampf(.42+.51*run+.35*reach+.36*grip-.37*flourish,0.,1.)))
 	var still := sitting==1. and stride==0.

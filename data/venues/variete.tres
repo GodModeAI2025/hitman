@@ -24,3 +24,4 @@ metadata/walk = 1.65
 metadata/belief = [0.6,0.35,0.35,0.15,0.05]
 metadata/home = [Vector3(18,0,-3),Vector3(16,0,-3),Vector3(-19,-2,-4),Vector3(11,0,-3),Vector3(-10,0,-14),Vector3(-5,0.65,5),Vector3(6,0.65,6),Vector3(3,0.65,10),Vector3(-3,0.65,10),Vector3(-7,0.65,3),Vector3(7,0.65,3)]
 metadata/patrol = [Vector3(0,0,0),Vector3(0,0,0),Vector3(-22,-2,-6),Vector3(11,0,-14),Vector3(-10,0,-5),Vector3(-5,0.65,1),Vector3(6,0.65,1),Vector3(1,0.65,10),Vector3(-6,0.65,10),Vector3(-7,0.65,6),Vector3(8,0.65,6)]
+metadata/story = ["Der Vertrag","Links im Saal wartet ein Mann mit einer Beschwerde. Vielleicht weiß er, wo Kessel die Verträge aufbewahrt.","Kessel hat einen Leibwächter. Oskar hat mir das Gegenteil geschrieben.","Bühnenhand","Kassenprüfung","Kulissenwechsel"]

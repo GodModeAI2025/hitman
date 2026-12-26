@@ -273,8 +273,14 @@ func mechanisms(dt,scene):
 			if n.down or (k=="cashdoor" and scene.cash_closed and n.id!=0): continue
 			if n.position.distance_to(places[k])<1.6 and n.last_target.distance_to(n.position)>0.42:
 				open = true
-		moving[k].rotation.y = move_toward(moving[k].rotation.y,-PI/2 if open else 0,dt*3)
-	for k in lid: lid[k].rotation.x = move_toward(lid[k].rotation.x,1.85 if opened[k] else 0,dt*3)
+				break
+		var yaw=-PI/2 if open else 0.
+		if not is_equal_approx(moving[k].rotation.y,yaw):
+			moving[k].rotation.y = move_toward(moving[k].rotation.y,yaw,dt*3)
+	for k in lid:
+		var angle=1.85 if opened[k] else 0.
+		if not is_equal_approx(lid[k].rotation.x,angle):
+			lid[k].rotation.x=move_toward(lid[k].rotation.x,angle,dt*3)
 	if crate and scene.run.progress[3]>=2:
 		crate.position = crate.position.move_toward(places.trap-Vector3.UP*1.25,dt*3.5)
 		places.crate = crate.position

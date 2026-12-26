@@ -15,7 +15,8 @@ var unlocked := false
 var answer := -1
 
 func reset():
-	progress = [0,0,0,0]
+	progress.resize(Database.opportunities.size())
+	progress.fill(0)
 	victim = ""
 	method = ""
 	escaped = ""
@@ -37,7 +38,7 @@ func step(i, n):
 
 func opportunities(s, station, reached):
 	if Database.current!="opening":
-		for i in 4:
+		for i in progress.size():
 			var end = Database.V.get_meta("deadlines")[i]
 			if progress[i] in [-1,3]: continue
 			if s>=end+Database.TOUR.get_meta("window") or (s>=end and progress[i]<2): step(i,-1)
@@ -64,8 +65,8 @@ func can_exit(id):
 	if not victim: return false
 	match id:
 		"portal": return true
-		"yard": return GameState.allowed(1) and Alarm.level<2
-		"hatch": return unlocked and Alarm.level==0
+		"yard": return Database.V.get_meta("levels")[GameState.costume]>=2 and Alarm.level<2
+		"hatch": return Database.current!="salon" and unlocked and Alarm.level==0
 	return false
 
 func tasks():

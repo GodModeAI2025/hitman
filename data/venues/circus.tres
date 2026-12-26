@@ -29,3 +29,4 @@ metadata/ledger = "Die Zunft, Blatt 3   ·   Auf der Rückseite eines Fahrschein
 metadata/letter = "Lieber Sand,\n\nIn der letzten Kiste lagen keine Tiere. Nur Briefe einer Frau, die mit den Toten spricht. Eine Einladung zum Salon liegt bei.\n\nOskar Reim"
 metadata/help = ["12:00   Windstoß zwischen den Tierwagen","Brandt trägt ein helles Jackett. E spannt die Segeltücher."]
 metadata/map = [[139,40,278,141,"Zelt",2],[0,193,160,91,"Tierwagen",2],[397,193,160,91,"Kasse",2],[165,186,227,264,"Wiese",1]]
+metadata/story = ["Die Fracht","Am Eingang steht, wann Brandt die Wagen kontrolliert. Auf einem steht die Nummer aus Roths Kassenbuch.","Brandt trägt einen Umschlag mit schwarzem Rand. Das Siegel kenne ich aus der Zunft.","Tierpflege","Zeltaufbau","Kassendienst"]

@@ -68,6 +68,9 @@ func run():
 	await walk(rig.x,10.48)
 	await walk(rig.x,rig.z+.94)
 	await face(0)
+	if index==3:
+		press()
+		if s.game.costume!=4: return abort("Verkleidung")
 	for i in 600:
 		if s.run.progress[index]==3 or not s.running: break
 		Engine.time_scale=2

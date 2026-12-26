@@ -28,10 +28,13 @@ var profile := false
 
 func _ready():
 	s = get_parent()
+	if s.args.has("--uhd") and s.args.has("--moment"):
+		get_window().content_scale_size=Vector2i(3840,2160)
+		get_window().content_scale_mode=Window.CONTENT_SCALE_MODE_VIEWPORT
 	process_physics_priority = 12
 	folder = OS.get_environment("M1_OUT")
 	if not folder:
-		var area = "M1" if s.db.current=="opening" else "M2/"+s.db.current
+		var area = "M1" if s.db.current=="opening" else ("M3/" if s.finale else "M2/")+s.db.current
 		folder = ProjectSettings.globalize_path("user://selfcheck/"+area+"/")
 	DirAccess.make_dir_recursive_absolute(folder)
 	for a in s.args:
@@ -129,10 +132,11 @@ func run():
 		running = true
 		while frames<300 or s.seconds<s.moment_time+1.2: await get_tree().process_frame
 		if s.args.has("--long"):
-			var first=4 if s.tour else -1.7
+			var first=(-5 if s.hall.train else -.31) if s.finale else (4 if s.tour else -1.7)
+			var last=(10 if s.hall.train else 5.13) if s.finale else (15 if s.tour else -16)
 			await walk(0,first,1)
 			for i in 3:
-				await walk(0,15 if s.tour else -16,1)
+				await walk(0,last,1)
 				await walk(0,first,1)
 			print("LANGZEIT ",s.seconds-s.moment_time+4," Sekunden · langsame Bilder [Spielzeit, µs] ",over)
 		return report()
@@ -199,6 +203,7 @@ func run():
 		await walk(-4,10.7)
 		await walk(-7.3,10)
 		await wait_until(1284)
+		press("prop_3")
 		press()
 		await wait_until(s.seconds+1.6,2)
 		if not s.run.victim: return abort("Ziel im Fundus")

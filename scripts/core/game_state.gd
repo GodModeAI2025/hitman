@@ -3,6 +3,7 @@ const SAVE = "user://kampagne.json"
 var completed := {}
 var loadout = preload("res://data/missions/opening.tres").get_meta("choices").duplicate()
 var costume = 0
+var stained := false
 var carrying = false
 var found = false
 var knockout = false
@@ -16,12 +17,18 @@ var key = false
 func _ready():
 	restore()
 
+func next_chapter():
+	for id in Database.venues:
+		if id not in completed: return id
+	return "end"
+
 func unlocked(id):
 	var i=Database.venues.keys().find(id)
 	return i==0 or (i>0 and completed.has(Database.venues.keys()[i-1]))
 
 func reset():
 	costume = 0
+	stained=false
 	carrying = false
 	found = false
 	knockout = false
@@ -33,6 +40,7 @@ func reset():
 	look = 0
 
 func allowed(area, booked=false):
+	if Alarm.locked==area and Database.V.get_meta("levels")[costume]<3: return false
 	return Database.V.get_meta("levels")[costume]>=Database.V.get_meta("access")[area] or (booked and costume==0 and area==1)
 
 func restore(path=SAVE):

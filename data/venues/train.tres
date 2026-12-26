@@ -1,0 +1,35 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+resource_name = "Der Nachtzug"
+metadata/seed = 1978
+metadata/start = Vector3(0,0.01,11.35)
+metadata/show = Vector3(0.03,0,-5)
+metadata/show_start = 708
+metadata/applause = 720
+metadata/places = {"stage":Vector3(0.03,0,-5),"portal":Vector3(0,0,12.3),"yard":Vector3(2.6,0,-35.9),"hatch":Vector3(0,0,-36.6),"staff":Vector3(2.9,0,10),"suit":Vector3(2.86,0,7.8),"case":Vector3(-1.45,0,11.4),"trunk":Vector3(2.6,0,-34),"ledger":Vector3(2.61,0,-26.75),"desk":Vector3(2.61,0,-29.65),"note0":Vector3(-1.42,0,9.3),"note1":Vector3(-1.42,0,7.4),"note2":Vector3(-1.42,0,5.4),"note3":Vector3(-1.42,0,3.55),"rig0":Vector3(-1.44,0,0.9),"rig1":Vector3(-1.44,0,-10.65),"rig2":Vector3(-1.44,0,-20.4),"rig3":Vector3(-1.44,0,-30.8)}
+metadata/labels = {"stage":"Zum Fenster treten","portal":"Am nächsten Halt aussteigen","yard":"Dienstabgang","hatch":"Gepäcktür","staff":"Livree nehmen","suit":"Reisemantel anlegen","case":"Koffer öffnen","trunk":"Truhe öffnen","ledger":"Blatt der Zunft lesen","desk":"Schreibtisch","note0":"Frachtbrief lesen","note1":"Telegramm lesen","note2":"Betriebsbuch lesen","note3":"Pass prüfen","rig0":"Gepäcknetz lösen","rig1":"Gries ans Telefon rufen","rig2":"Ventil öffnen","rig3":"Pass stempeln"}
+metadata/home = [Vector3(2.25,0,-29.5),Vector3(0,0,-28.3),Vector3(1.9,0,-34.9),Vector3(0.12,0,-18.4),Vector3(0,0,-9.6),Vector3(1.96,0,9.06),Vector3(1.78,0,5),Vector3(2.05,0,-32.9),Vector3(2.17,0,-8.7),Vector3(2.1,0,-17.35),Vector3(2.1,0,-23.65)]
+metadata/patrol = [Vector3(2.25,0,-29.5),Vector3(0,0,-28.3),Vector3(0,0,-35.15),Vector3(0.12,0,-26.2),Vector3(0,0,-2.14),Vector3(2,0,7.05),Vector3(2.4,0,6.12),Vector3(2.15,0,-35.12),Vector3(1.46,0,-5.56),Vector3(2.26,0,-14.3),Vector3(2.09,0,-20.6)]
+metadata/stations = {"desk":Vector3(2.25,0,-29.5),"pit":Vector3(1.7,0,4.2),"foyer":Vector3(0,0,7),"rest":Vector3(2.25,0,-14.5),"cue":Vector3(-0.05,0,-6.12),"bow":Vector3(-0.05,0,-6.12),"escape":Vector3(0,0,-36.8),"route0":Vector3(-0.18,0,1.3),"route1":Vector3(-0.05,0,-11.5),"route2":Vector3(-0.05,0,-21.5),"route3":Vector3(1.65,0,-32.6)}
+metadata/schedule = [[0,"desk"],[175,"pit"],[365,"foyer"],[510,"rest"],[656,"cue"],[719,"bow"],[760,"desk"],[895,"rest"],[1090,"foyer"],[1200,"route0"],[1290,"pit"],[1380,"route1"],[1470,"desk"],[1560,"route2"],[1650,"rest"],[1740,"route3"],[1830,"foyer"]]
+metadata/challenges = ["Gries im Tunnel treffen","Keinen Zauber wirken","Unbemerkt den Personalweg nehmen","Niemanden bewusstlos schlagen"]
+metadata/radius = 1.42
+metadata/venue = "Nachtzug nach Marenz"
+metadata/target = "Anselm Gries"
+metadata/surname = "Gries"
+metadata/count = 35
+metadata/arrival = 1920
+metadata/rooms = ["Speisewagen","Wagen I","Wagen II","Wagen III","Wagen IV","Dienstabteil"]
+metadata/access = [1,1,1,2,3,4]
+metadata/levels = [1,2,3,1,4]
+metadata/disguises = ["Artist","Steward","Wache","Reisender","Begleiter"]
+metadata/opportunities = ["Übergepäck","Das Telegramm","Heißer Dampf","Der Grenzpass"]
+metadata/hints = ["Gries holt um 20:00 seinen Koffer. Löse am Ende des Speisewagens links die Halterung. Das Personal bemerkt es.","Stelle den Ruf am Anfang von Wagen II durch. Gries telefoniert um 23:00 allein. Vorsicht vor Fingerabdrücken.","Öffne in Wagen III das Ventil. Wenn Gries um 26:00 dort ist, drehe erneut. Der Dampf ist laut.","Stemple am Ende von Wagen IV den Pass. Als Begleiter triffst du Gries um 29:00 im Dienstabteil. Die Wache kennt dich."]
+metadata/fail_state = ["Koffer abgeholt","Leitung tot","Druck abgelassen","Grenze passiert"]
+metadata/brief = "Nachtzug 17    /    Kaltbrunn – Marenz    /    Ankunft in 32 Minuten\n\nAnselm Gries, der Mann im grauen Mantel, bringt versiegelte Verträge über die Grenze. Er reist allein. Im Tunnel um 12:00 steht er am linken Fenster in Wagen I. Der Briefträger hat vier Papiere im Speisewagen liegen lassen. Bringen Sie Gries zum Schweigen, bevor der Zug hält."
+metadata/ledger = "Blatt 5   ·   Ein Durchschlag mit deiner Unterschrift. Für jeden Auftrag geht ein weiterer Buchstabe deines Namens an den Käufer. Das Feld für seinen Namen ist leer."
+metadata/letter = "Sand,\n\nGries’ Koffer kam in Marenz an. Ohne Gries. Heute früh hat mir jemand die Quittung gebracht. Ich sollte für Ihren Namen unterschreiben. Wieso steht dort »Verkäufer«?\n\nIm Kurhaus kennt eine Ärztin den Käufer. Fahren Sie hin. Den Vertrag bringe ich selbst.\n\nOskar"
+metadata/help = ["12:00   Wagen I, Fenster links    ·    32:00   Marenz","Die Livree hängt rechts im Speisewagen."]
+metadata/map = [[135,22,280,68,"Dienstabteil",4],[135,95,280,68,"IV",3],[135,168,280,68,"III",2],[135,241,280,68,"II",1],[135,314,280,68,"I",1],[135,387,280,68,"Speisewagen",1]]
+metadata/story = ["Der Empfänger","Die Papiere links im Speisewagen tragen Voss’ Siegel. Gries hat noch 32 Minuten bis zur Grenze.","Gries hat denselben Gepäckschein wie ich. Nur ist sein Koffer für die Rückfahrt aufgegeben.","Speisewagen","Gepäckdienst","Abteilservice"]

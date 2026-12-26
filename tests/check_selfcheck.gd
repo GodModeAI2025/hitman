@@ -21,7 +21,7 @@ func _initialize():
 				push_error(path+" fehlt oder hat die falsche Größe")
 				errors += 1
 	print("M0 · 2 Durchläufe, 8 Bilder, 2 Messwerte · Fehler ",errors)
-	for area in ["M1","M2/opera","M2/circus"]:
+	for area in ["M1","M2/opera","M2/circus","M3/salon","M3/train"]:
 		report = FileAccess.get_file_as_string("res://docs/REPORT_"+area.get_slice("/",0)+".md")
 		var moment = "1320." if area=="M1" else "720."
 		for n in [1,2,3]:
@@ -45,5 +45,5 @@ func _initialize():
 			if total!=12 or not ("moment_a.png" in files and "moment_b.png" in files) or not (log_text.contains("BILD moment_a · "+moment) and log_text.contains("BILD moment_b · "+moment)):
 				push_error(folder+"Bildsatz unvollständig")
 				errors += 1
-	print("M0, M1 und M2 · 116 Bilder geprüft · Fehler ",errors)
+	print("M0 bis M3 · 188 Bilder geprüft · Fehler ",errors)
 	quit(0 if errors==0 else 1)

@@ -28,3 +28,4 @@ metadata/ledger = "Die Zunft, Blatt 2   ·   Zwischen zwei Notenzeilen hat jeman
 metadata/letter = "Lieber Sand,\n\nIm Kassenbuch fehlt jetzt ein Takt. Der Mann, der ihn bezahlt hat, wohnt auf Rädern. Fragen Sie auf der Zeltwiese nach Brandt.\n\nOskar Reim"
 metadata/help = ["12:00   Tutti am mittleren Notenpult","Roth trägt ein helles Jackett. Die Notizen liegen im Foyer."]
 metadata/map = [[103,40,354,90,"Rang",2],[103,134,354,68,"Orchester",2],[103,206,354,72,"Bühne",2],[103,282,354,165,"Saal",1],[0,166,99,220,"Unten",2],[461,166,96,220,"Büro",3]]
+metadata/story = ["Die Auszahlung","Im Foyer hängen die Rechnungen. Wer finanziert eine Tournee, auf die kein Musiker mitfährt?","Roth schlägt mit links. Oskar hat früher genau so dirigiert, wenn ich etwas verschwinden lassen sollte.","Dirigent","Orchestergraben","Bühnenumbau"]

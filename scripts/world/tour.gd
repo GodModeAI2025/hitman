@@ -1,6 +1,7 @@
 extends "res://scripts/world/theatre.gd"
 
 var opera := false
+var signs_3d := []
 var shields := {}
 var rigs := []
 var drops := {}
@@ -91,14 +92,17 @@ func sign_at(p,title,size=38):
 	l.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	l.position=p
 	region.add_child(l)
+	signs_3d.append(l)
 
 func fittings():
 	if opera:
 		door("office",Vector3(12,0,4.1),PI/2)
 		door("wings",Vector3(-12,0,4.1),-PI/2)
+	furnish({"staff":"Personal","suit":"Gäste","desk":"Abrechnung","ledger":"Archiv","case":"Koffer","portal":"Ausgang","yard":"Personalweg","hatch":"Seitentor","office":"Büro","wings":"Unterbühne"})
+
+func furnish(labels, tall=true):
 	chest("trunk",places.trunk)
 	table_items()
-	var labels = {"staff":"Personal","suit":"Gäste","desk":"Abrechnung","ledger":"Archiv","case":"Koffer","portal":"Ausgang","yard":"Personalweg","hatch":"Seitentor","office":"Büro","wings":"Unterbühne"}
 	for k in labels:
 		if not places.has(k): continue
 		var p = places[k]
@@ -132,22 +136,22 @@ func fittings():
 			_block(BRASS,p+Vector3.UP*1.977,Vector3(1.64,.071,.73))
 		else:
 			_block(IVORY,p+Vector3(.1,.955,0),Vector3(.38,.043,.34))
-	for i in 4:
+	for i in Database.opportunities.size():
 		var note=places["note"+str(i)]
 		rounded(BRASS,note+Vector3.UP*.65,Vector3(.064,1.25,.064))
 		rounded(DARK,note+Vector3.UP*.04,Vector3(.57,.08,.57))
 		_block(BRASS,note+Vector3.UP*1.12,Vector3(.83,.69,.07))
 		_block(IVORY,note+Vector3.UP*1.12,Vector3(.74,.59,.08))
 		for j in 7: _block(WOOD,note+Vector3(0,1.28-j*.055,0),Vector3(.43+.12*sin(j),.014,.09))
-		sign_at(note+Vector3.UP*1.71,V.get_meta("opportunities")[i],32)
+		sign_at(note+Vector3.UP*(1.71 if tall else 2.19),V.get_meta("opportunities")[i],32)
 		var p=places["rig"+str(i)]
 		_block(DECK,p+Vector3.UP*.42,Vector3(.94,.84,.68))
 		_block(BRASS,p+Vector3.UP*.84,Vector3(.98,.06,.7))
 		rounded(WOOD,p+Vector3.UP*1.09,Vector3(.08,.51,.08))
-		sign_at(p+Vector3.UP*1.94,V.get_meta("opportunities")[i])
-		_light(note+Vector3(0,2.15,1),"ffc978",1.3,3.5)
+		sign_at(p+Vector3.UP*(1.94 if tall else 2.26),V.get_meta("opportunities")[i],38 if tall else 29)
+		if tall: _light(note+Vector3(0,2.15,1),"ffc978",1.3,3.5)
 	_finish(region)
-	for i in 4:
+	for i in Database.opportunities.size():
 		var arm=Node3D.new()
 		region.add_child(arm)
 		arm.position=places["rig"+str(i)]+Vector3.UP*1.3
@@ -156,7 +160,7 @@ func fittings():
 		rounded("cd2433",Vector3.UP*.4,Vector3.ONE*.15,true)
 		_finish(arm)
 		rigs.append(arm)
-		if i%2==0:
+		if tall and i%2==0:
 			var obj=Node3D.new()
 			region.add_child(obj)
 			obj.position=V.get_meta("stations")["route"+str(i)]+Vector3.UP*4.4
@@ -430,7 +434,11 @@ func animate(scene,dt):
 			key_light.ambient_light_energy=.55+.47*a
 		if a>0: rim.look_at(target.position+Vector3.UP*1.52)
 
-	for i in 4:
+	update_rigs(scene,dt)
+
+func update_rigs(scene,dt):
+	var target=scene.actors[0]
+	for i in rigs.size():
 		if scene.run.progress[i]>=2:
 			rigs[i].rotation.z=move_toward(rigs[i].rotation.z,.85,dt*3)
 		if drops.has(i) and scene.run.progress[i]==3 and scene.run.method=="Unfall" and drops[i].position.distance_to(target.position)<5:

@@ -48,6 +48,11 @@ func run(t):
 	print("BEIFALL Abstand %.3f bis %.3f m"%[near,far])
 	t.check(near<.14 and near>.02 and far>.39,"Hände schließen und öffnen sich beim Beifall")
 	body.clap=0.
+	body.table=1.
+	body.step(0.,1./60.)
+	var palm_at_table=body.get_bone_global_pose(4)*Vector3(0,-.35,0)
+	t.check(palm_at_table.y>.79 and palm_at_table.y<1. and palm_at_table.z<-.4,"Sitzhaltung führt die Hand über die Tischkante")
+	body.table=0.
 	body.sitting=0.
 	var knob=Vector3(.32,1.12,-.57)
 	body.touch(knob)

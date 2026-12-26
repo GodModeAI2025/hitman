@@ -1,5 +1,13 @@
 # Änderungen
 
+## 26.12.2026 · M3 · Die Séance und Der Nachtzug
+
+- Akt I verbindet fünf Aufträge über Aurels Prolog, Beobachtungen, Briefe, gesicherte Fundstücke und das Ende am Bahnsteig. Vorhandene Spielstände bleiben lesbar.
+- Die Sitzung im Stadthaus und der Nachtzug nach Marenz bringen sieben Gelegenheiten. Im Tunnel spiegeln sich die animierten Figuren im Fenster. Die Zugfahrt endet nach 32 Spielminuten.
+- Ermittler befragen Zeugen. Wachen reagieren auf die Aussagen. Kontrollen berücksichtigen Rollenkenntnis, Kleidung, Zugangsrechte und die gewählte Antwort.
+- Die Figuren bremsen vor ihrem Ziel ab, folgen dem Geschehen mit Blicken und nehmen am Tisch unterschiedliche Haltungen ein. Personal und Wachen reagieren auf Dienstzeiten und Ereignisse.
+- T beschleunigt ruhige Wartezeiten. Der Blick des Magiers zeigt die Tätigkeit der nahen Figuren.
+
 ## 26.12.2026 · M2 · Bewegungen
 
 - Gehen, Laufen und Schleichen haben eigene Schrittlängen, Bodenzeiten und Körperhaltungen. Der Fuß rollt ab, die Arme schwingen gegenläufig und die Frackschöße folgen dem Schritt.

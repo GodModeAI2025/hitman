@@ -1,0 +1,34 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+resource_name = "Die Séance"
+metadata/seed = 1978
+metadata/start = Vector3(0,0.01,8.16)
+metadata/show = Vector3(0,0,-0.31)
+metadata/show_start = 708
+metadata/applause = 720
+metadata/places = {"stage":Vector3(0,0,-0.31),"portal":Vector3(0,0,9.4),"yard":Vector3(8.7,0,-4.5),"staff":Vector3(-2.66,0,9.28),"case":Vector3(4.5,0,9.3),"trunk":Vector3(8.44,0,7.86),"desk":Vector3(4.78,0,-3.85),"ledger":Vector3(4.78,0,-5.7),"note0":Vector3(-4.2,0,6.42),"note1":Vector3(-2.2,0,6.42),"note2":Vector3(3.43,0,6.42),"rig0":Vector3(-4.89,0,2.1),"rig1":Vector3(4.89,0,2.1),"rig2":Vector3(-4.89,0,-4.6)}
+metadata/labels = {"stage":"An der Séance teilnehmen","portal":"Haustür","yard":"Hoftor","hatch":"Gepäcktür","staff":"Schürze nehmen","suit":"Reisemantel anlegen","case":"Koffer öffnen","trunk":"Truhe öffnen","ledger":"Blatt der Zunft lesen","desk":"Schreibtisch","note0":"Inventar lesen","note1":"Sitzordnung lesen","note2":"Wartungszettel lesen","rig0":"Lüster lösen","rig1":"Platzkarte siegeln","rig2":"Gasventil öffnen"}
+metadata/home = [Vector3(3.85,0,-4.04),Vector3(-0.578,0,-3.588),Vector3(8,0,5.9),Vector3(6.91,0,-2),Vector3(-5.08,0,8.13),Vector3(1.086,0,-0.705),Vector3(1.664,0,-1.707),Vector3(1.464,0,-2.845),Vector3(-1.464,0,-2.845),Vector3(-1.664,0,-1.707),Vector3(-1.086,0,-0.705)]
+metadata/patrol = [Vector3(3.85,0,-4.04),Vector3(-0.578,0,-3.588),Vector3(7,0,8),Vector3(7.7,0,-4.6),Vector3(-1.2,0,8.9),Vector3(1.086,0,-0.705),Vector3(1.664,0,-1.707),Vector3(1.464,0,-2.845),Vector3(-1.464,0,-2.845),Vector3(-1.664,0,-1.707),Vector3(-1.086,0,-0.705)]
+metadata/stations = {"desk":Vector3(3.85,0,-4.04),"pit":Vector3(-3.78,0,-3),"foyer":Vector3(2.6,0,4.91),"rest":Vector3(3.21,0,-0.8),"cue":Vector3(0.578,0,-3.588),"bow":Vector3(0.578,0,-3.588),"escape":Vector3(0,0,9.48),"route0":Vector3(-3.56,0,2),"route1":Vector3(3.69,0,2),"route2":Vector3(-3.39,0,-4.59)}
+metadata/schedule = [[0,"desk"],[175,"pit"],[365,"foyer"],[510,"rest"],[656,"cue"],[719,"bow"],[760,"desk"],[895,"rest"],[1090,"foyer"],[1200,"route0"],[1290,"pit"],[1380,"route1"],[1470,"desk"],[1560,"route2"],[1650,"rest"]]
+metadata/challenges = ["Voss während der Séance treffen","Keinen Zauber wirken","Unbemerkt den Personalweg nehmen","Niemanden bewusstlos schlagen"]
+metadata/radius = 1.42
+metadata/venue = "Stadthaus Voss"
+metadata/target = "Madame Voss"
+metadata/surname = "Voss"
+metadata/count = 11
+metadata/rooms = ["Salon","Küche","Flur","Hinterhof"]
+metadata/access = [1,2,1,3]
+metadata/levels = [1,2,3,4]
+metadata/disguises = ["Artist","Personal","Wache","Vertrauter"]
+metadata/opportunities = ["Der Lüster","Der freie Platz","Das Gaslicht"]
+metadata/hints = ["Voss prüft um 20:00 den Lüster links im Salon. Löse die Kette vorher. Das klirrt.","Siegle rechts im Salon die Platzkarte. Um 23:00 empfängt Voss ihren Vertrauten dort allein. Der Abdruck bleibt.","Am Fenster hinten links ist das Gasventil. Drehe es auf und um 26:00 erneut, sobald Voss da ist. Das hört man."]
+metadata/fail_state = ["Lüster geprüft","Audienz vorbei","Gas abgestellt"]
+metadata/brief = "Stadthaus Voss    /    Nacht    /    Sitzung um 12:00\n\nMadame Voss verkauft den Hinterbliebenen die Stimmen ihrer Toten. Sie trägt Violett. Ihre Gabe ist ein Trick. Nehmen Sie am freien Stuhl Platz und hören Sie, wen sie ruft. Im Flur liegen die Unterlagen. Schalten Sie Voss aus, ehe sie einen weiteren Namen verkauft."
+metadata/ledger = "Blatt 4   ·   Unter der Liste der Toten steht dein Bühnenname. In der Spalte daneben hat Voss den Zug nach Marenz und die Nummer eines Gepäckscheins notiert."
+metadata/letter = "Lieber Aurel,\n\nSeit Voss tot ist, klingelt hier das Telefon. Jedes Mal höre ich Sie, mit neunzehn, wie Sie der Zunft Ihren Namen sagen.\n\nDer Kurier heißt Anselm Gries. Nehmen Sie den Nachtzug. Lassen Sie bloß den Koffer zu.\n\nOskar"
+metadata/help = ["12:00   Freier Stuhl am Tisch    ·    E   Platz nehmen","Die Garderobe ist im Flur links, der Hof hinter der Küche."]
+metadata/map = [[55,36,322,277,"Salon",1],[385,36,154,176,"Hof",3],[385,220,154,220,"Küche",2],[55,321,322,119,"Flur",1]]
+metadata/story = ["Die neunte Stimme","Im Flur liegen die Platzkarten. Am Tisch im Salon ist genau ein Platz frei. Auf der Karte steht mein Name.","Voss trägt das Siegel um den Hals. Wenn sie mich erkennt, weiß sie auch, wen sie heute rufen soll.","Sitzung","Sitzung","Sitzung"]
